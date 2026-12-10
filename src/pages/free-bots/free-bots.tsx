@@ -9,11 +9,14 @@ import { FREE_BOTS } from './free-bots-data';
 import './free-bots.scss';
 
 const FreeBots = observer(() => {
-    const { dashboard, load_modal } = useStore();
+    const { dashboard, load_modal, blockly_store } = useStore();
 
     const loadFreeBot = (bot: (typeof FREE_BOTS)[number]) => {
         load_modal.setPendingFreeBot(bot);
         dashboard.setActiveTab(DBOT_TABS.BOT_BUILDER);
+        if (!blockly_store.is_loading) {
+            void load_modal.loadPendingFreeBot();
+        }
     };
 
     return (

@@ -57,20 +57,23 @@ export default class AppStore {
         if (!this.dbot_store) return;
 
         blockly_store.setLoading(true);
-        await DBot.initWorkspace('/', this.dbot_store, this.api_helpers_store, ui.is_mobile, false);
-        await load_modal.loadPendingFreeBot();
+        try {
+            await DBot.initWorkspace('/', this.dbot_store, this.api_helpers_store, ui.is_mobile, false);
+            await load_modal.loadPendingFreeBot();
 
-        blockly_store.setContainerSize();
-        blockly_store.setLoading(false);
+            blockly_store.setContainerSize();
 
-        this.registerCurrencyReaction.call(this);
-        this.registerOnAccountSwitch.call(this);
+            this.registerCurrencyReaction.call(this);
+            this.registerOnAccountSwitch.call(this);
+            this.registerResidenceChangeReaction.call(this);
 
-        this.registerResidenceChangeReaction.call(this);
-
-        window.addEventListener('click', this.onClickOutsideBlockly);
-
-        blockly_store.getCachedActiveTab();
+            window.addEventListener('click', this.onClickOutsideBlockly);
+            blockly_store.getCachedActiveTab();
+        } catch (error) {
+            console.error('Failed to initialize Blockly workspace:', error);
+        } finally {
+            blockly_store.setLoading(false);
+        }
     };
 
     onUnmount = () => {

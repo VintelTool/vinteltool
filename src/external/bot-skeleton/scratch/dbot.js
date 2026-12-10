@@ -25,8 +25,7 @@ class DBot {
      * Initialises the workspace and mounts it to a container element (app_contents).
      */
     async initWorkspace(public_path, store, api_helpers_store, is_mobile, is_dark_mode) {
-        await loadBlockly(is_dark_mode);
-        const recent_files = await getSavedWorkspaces();
+        const [, recent_files] = await Promise.all([loadBlockly(is_dark_mode), getSavedWorkspaces()]);
         this.interpreter = Interpreter();
 
         // eslint-disable-next-line @typescript-eslint/no-this-alias

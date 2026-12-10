@@ -33,7 +33,6 @@ const PreviewBranding =
     process.env.NEXT_PUBLIC_APP_BUILD === 'true' ? lazy(() => import('../preview/preview-branding')) : null;
 
 const AppContent = observer(() => {
-    const [is_api_initialized, setIsApiInitialized] = React.useState(false);
     const [is_loading, setIsLoading] = React.useState(true);
 
     const store = useStore();
@@ -77,7 +76,6 @@ const AppContent = observer(() => {
 
     useEffect(() => {
         if (connectionStatus === CONNECTION_STATUS.OPENED) {
-            setIsApiInitialized(true);
             common.setSocketOpened(true);
         } else if (connectionStatus !== CONNECTION_STATUS.OPENED) {
             common.setSocketOpened(false);
@@ -114,7 +112,12 @@ const AppContent = observer(() => {
         // Check if api is initialized and then subscribe to the api messages
         // Also we should only subscribe to the messages once user is logged in
         // And is not already subscribed to the messages
-        if (!is_subscribed_to_msg_listener.current && client.is_logged_in && is_api_initialized && api_base?.api) {
+        if (
+            !is_subscribed_to_msg_listener.current &&
+            client.is_logged_in &&
+            connectionStatus === CONNECTION_STATUS.OPENED &&
+            api_base?.api
+        ) {
             is_subscribed_to_msg_listener.current = true;
             msg_listener.current = api_base.api.onMessage()?.subscribe(handleMessage);
         }
@@ -124,7 +127,7 @@ const AppContent = observer(() => {
                 msg_listener.current.unsubscribe?.();
             }
         };
-    }, [is_api_initialized, client.is_logged_in, client.loginid, handleMessage, connectionStatus]);
+    }, [client.is_logged_in, client.loginid, handleMessage, connectionStatus]);
 
     const init = () => {
         ServerTime.init(common);
@@ -135,48 +138,32 @@ const AppContent = observer(() => {
         });
     };
 
-    const changeActiveSymbolLoadingState = () => {
-        init();
-
-        const retrieveActiveSymbols = () => {
-            const { active_symbols } = ApiHelpers.instance;
-
-            active_symbols.retrieveActiveSymbols(true).then(() => {
-                setIsLoading(false);
-            });
-        };
-
-        if (ApiHelpers?.instance?.active_symbols) {
-            retrieveActiveSymbols();
-        } else {
-            // This is a workaround to fix the issue where the active symbols are not loaded immediately
-            // when the API is initialized. Should be replaced with RxJS pubsub
-            const intervalId = setInterval(() => {
-                if (ApiHelpers?.instance?.active_symbols) {
-                    clearInterval(intervalId);
-                    retrieveActiveSymbols();
-                }
-            }, 1000);
-        }
-    };
-
     React.useEffect(() => {
-        if (is_api_initialized) {
+        try {
             init();
-            setIsLoading(true);
-            if (!client.is_logged_in) {
-                changeActiveSymbolLoadingState();
-            }
+        } catch (error) {
+            console.error('Failed to initialize app stores:', error);
+        } finally {
+            setIsLoading(false);
         }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [is_api_initialized]);
+    }, []);
 
     React.useEffect(() => {
-        if (client.is_logged_in && is_api_initialized) {
-            changeActiveSymbolLoadingState();
+        if (!store.blockly_store.is_loading && store.load_modal.pending_free_bot) {
+            void store.load_modal.loadPendingFreeBot();
         }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [is_api_initialized, client.loginid]);
+    }, [store.blockly_store.is_loading, store.load_modal, store.load_modal.pending_free_bot]);
+
+    React.useEffect(() => {
+        if (connectionStatus !== CONNECTION_STATUS.OPENED) return;
+
+        const activeSymbols = ApiHelpers?.instance?.active_symbols;
+        if (!activeSymbols) return;
+
+        activeSymbols.retrieveActiveSymbols(true).catch(error => {
+            console.error('Failed to initialize active symbols:', error);
+        });
+    }, [connectionStatus, client.loginid]);
 
     if (common?.error) return null;
 

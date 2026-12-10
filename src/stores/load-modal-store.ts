@@ -314,7 +314,7 @@ export default class LoadModalStore {
 
     loadPendingFreeBot = async () => {
         const bot = this.pending_free_bot;
-        if (!bot) return;
+        if (!bot || !window.Blockly?.derivWorkspace) return;
 
         this.pending_free_bot = null;
         await this.loadStrategyToBuilder(

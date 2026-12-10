@@ -44,7 +44,7 @@ const AppRoot = () => {
             if (!is_api_initialized) {
                 setIsApiInitialized(true);
             }
-        }, 5000);
+        }, 1000);
 
         const initializeApi = async () => {
             if (!api_base_initialized.current) {
