@@ -8,8 +8,8 @@
     "domain_name": "YourBrand.com",
     "colors": {
         "primary": "#102A71",
-        "secondary": "#64748b",
-        "tertiary": "#8b5cf6",
+        "secondary": "#001840",
+        "tertiary": "#FF6444",
         "success": "#10b981",
         "danger": "#ef4444",
         "warning": "#f59e0b",

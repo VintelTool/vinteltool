@@ -7,6 +7,12 @@ import { pluginSass } from '@rsbuild/plugin-sass';
 // Heroku's build doesn't surface it otherwise; a missing file is a no-op.
 loadEnv({ mode: 'production' });
 
+const derivAppId = process.env.DERIV_APP_ID ?? process.env.NEXT_PUBLIC_DERIV_APP_ID ?? '';
+const derivRedirectUrl = process.env.DERIV_REDIRECT_URL ?? process.env.NEXT_PUBLIC_DERIV_REDIRECT_URL ?? '';
+const derivOAuthScope = process.env.DERIV_OAUTH_SCOPE ?? process.env.NEXT_PUBLIC_DERIV_OAUTH_SCOPE ?? 'trade';
+const derivReferralLink = process.env.DERIV_REFERRAL_LINK ?? process.env.NEXT_PUBLIC_DERIV_REFERRAL_LINK ?? '';
+const derivEnvironment = process.env.DERIV_ENV ?? process.env.NEXT_PUBLIC_DERIV_ENV ?? '';
+
 const isStaticBuild = process.env.NEXT_PUBLIC_APP_BUILD === 'true';
 
 // Resolve smartcharts from wherever the package actually lives so the asset
@@ -32,13 +38,18 @@ export default defineConfig({
         // Deriv app id — drives OAuth login/sign-up and WebSocket connections. The
         // preview pipeline sets this from BOT_APP_ID (see scripts/build-previews.js);
         // sibling templates use the same name.
-        NEXT_PUBLIC_DERIV_APP_ID: JSON.stringify(process.env.NEXT_PUBLIC_DERIV_APP_ID ?? ''),
+        DERIV_APP_ID: JSON.stringify(derivAppId),
+        NEXT_PUBLIC_DERIV_APP_ID: JSON.stringify(derivAppId),
+        DERIV_REDIRECT_URL: JSON.stringify(derivRedirectUrl),
+        DERIV_OAUTH_SCOPE: JSON.stringify(derivOAuthScope),
+        DERIV_REFERRAL_LINK: JSON.stringify(derivReferralLink),
         // Authoritative environment signal. The bot's URL resolver (config.ts) and
         // the vendored deriv-core OAuth resolver both read this so endpoints stay consistent
         // on a deployed partner domain (where hostname detection can't match Deriv).
-        NEXT_PUBLIC_DERIV_ENV: JSON.stringify(process.env.NEXT_PUBLIC_DERIV_ENV ?? ''),
+        DERIV_ENV: JSON.stringify(derivEnvironment),
+        NEXT_PUBLIC_DERIV_ENV: JSON.stringify(derivEnvironment),
         // Partner referral link for affiliate attribution on OAuth login/sign-up.
-        NEXT_PUBLIC_DERIV_REFERRAL_LINK: JSON.stringify(process.env.NEXT_PUBLIC_DERIV_REFERRAL_LINK ?? ''),
+        NEXT_PUBLIC_DERIV_REFERRAL_LINK: JSON.stringify(derivReferralLink),
         // Partner app name. The BFF writes this into .env.production at deploy time; the header
         // logo+name mark and the document title read it (with brand.config / default fallback).
         NEXT_PUBLIC_DERIV_APP_NAME: JSON.stringify(process.env.NEXT_PUBLIC_DERIV_APP_NAME ?? ''),

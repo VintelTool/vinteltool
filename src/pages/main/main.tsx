@@ -10,7 +10,15 @@ import Dialog from '@/components/shared_ui/dialog';
 import MobileWrapper from '@/components/shared_ui/mobile-wrapper';
 import Tabs from '@/components/shared_ui/tabs/tabs';
 import TradeTypeConfirmationModal from '@/components/trade-type-confirmation-modal';
-import TradingViewModal from '@/components/trading-view-chart/trading-view-modal';
+import TradingViewComponent from '@/components/trading-view-chart/trading-view';
+import {
+    BotBuilderIcon,
+    ChartsIcon,
+    DashboardIcon,
+    FreeBotsIcon,
+    TradingViewIcon,
+    TutorialsIcon,
+} from '@/components/icons/vintel-tool-icons';
 import { DBOT_TABS, TAB_IDS } from '@/constants/bot-contents';
 import { api_base, updateWorkspaceName } from '@/external/bot-skeleton';
 import { CONNECTION_STATUS } from '@/external/bot-skeleton/services/api/observables/connection-status-stream';
@@ -30,18 +38,13 @@ import {
     resetUrlParamProcessing,
     setModalStateChangeCallback,
 } from '@/utils/trade-type-modal-handler';
-import {
-    LabelPairedChartLineCaptionRegularIcon,
-    LabelPairedObjectsColumnCaptionRegularIcon,
-    LabelPairedPuzzlePieceTwoCaptionBoldIcon,
-} from '@deriv/quill-icons/LabelPaired';
-import { LegacyGuide1pxIcon } from '@deriv/quill-icons/Legacy';
 import { Localize, localize } from '@deriv-com/translations';
 import { useDevice } from '@deriv-com/ui';
 import RunPanel from '../../components/run-panel';
 import ChartModal from '../chart/chart-modal';
 import Dashboard from '../dashboard';
 import RunStrategy from '../dashboard/run-strategy';
+import FreeBots from '../free-bots';
 import './main.scss';
 
 const ChartWrapper = lazy(() => import('../chart/chart-wrapper'));
@@ -55,7 +58,6 @@ const AppWrapper = observer(() => {
         active_tab,
         active_tour,
         is_chart_modal_visible,
-        is_trading_view_modal_visible,
         setActiveTab,
         setWebSocketState,
         setActiveTour,
@@ -78,7 +80,7 @@ const AppWrapper = observer(() => {
     const { clear } = summary_card;
     const { DASHBOARD, BOT_BUILDER } = DBOT_TABS;
     const init_render = React.useRef(true);
-    const hash = ['dashboard', 'bot_builder', 'chart', 'tutorial'];
+    const hash = ['dashboard', 'bot_builder', 'free_bots', 'trading_view', 'chart', 'tutorial'];
     const { isDesktop } = useDevice();
     const location = useLocation();
     const navigate = useNavigate();
@@ -376,15 +378,18 @@ const AppWrapper = observer(() => {
                 >
                     <div>
                         {!isDesktop && left_tab_shadow && <span className='tabs-shadow tabs-shadow--left' />}{' '}
-                        <Tabs active_index={active_tab} className='main__tabs' onTabItemClick={handleTabChange} top>
+                        <Tabs
+                            active_icon_color='var(--brand-white)'
+                            active_index={active_tab}
+                            className='main__tabs'
+                            icon_color='var(--brand-white)'
+                            onTabItemClick={handleTabChange}
+                            top
+                        >
                             <div
                                 label={
                                     <>
-                                        <LabelPairedObjectsColumnCaptionRegularIcon
-                                            height='24px'
-                                            width='24px'
-                                            fill='var(--text-general)'
-                                        />
+                                        <DashboardIcon height='24px' width='24px' />
                                         <Localize i18n_default_text='Dashboard' />
                                     </>
                                 }
@@ -395,11 +400,7 @@ const AppWrapper = observer(() => {
                             <div
                                 label={
                                     <>
-                                        <LabelPairedPuzzlePieceTwoCaptionBoldIcon
-                                            height='24px'
-                                            width='24px'
-                                            fill='var(--text-general)'
-                                        />
+                                        <BotBuilderIcon height='24px' width='24px' />
                                         <Localize i18n_default_text='Bot Builder' />
                                     </>
                                 }
@@ -408,19 +409,33 @@ const AppWrapper = observer(() => {
                             <div
                                 label={
                                     <>
-                                        <LabelPairedChartLineCaptionRegularIcon
-                                            height='24px'
-                                            width='24px'
-                                            fill='var(--text-general)'
-                                        />
+                                        <FreeBotsIcon height='24px' width='24px' />
+                                        <Localize i18n_default_text='Free Bots' />
+                                    </>
+                                }
+                                id='id-free-bots'
+                            >
+                                <FreeBots />
+                            </div>
+                            <div
+                                label={
+                                    <>
+                                        <TradingViewIcon height='24px' width='24px' />
+                                        <Localize i18n_default_text='Trading View' />
+                                    </>
+                                }
+                                id='id-trading-view'
+                            >
+                                <TradingViewComponent />
+                            </div>
+                            <div
+                                label={
+                                    <>
+                                        <ChartsIcon height='24px' width='24px' />
                                         <Localize i18n_default_text='Charts' />
                                     </>
                                 }
-                                id={
-                                    is_chart_modal_visible || is_trading_view_modal_visible
-                                        ? 'id-charts--disabled'
-                                        : 'id-charts'
-                                }
+                                id={is_chart_modal_visible ? 'id-charts--disabled' : 'id-charts'}
                             >
                                 <Suspense
                                     fallback={<ChunkLoader message={localize('Please wait, loading chart...')} />}
@@ -431,12 +446,7 @@ const AppWrapper = observer(() => {
                             <div
                                 label={
                                     <>
-                                        <LegacyGuide1pxIcon
-                                            height='16px'
-                                            width='16px'
-                                            fill='var(--text-general)'
-                                            className='icon-general-fill-g-path'
-                                        />
+                                        <TutorialsIcon height='24px' width='24px' />
                                         <Localize i18n_default_text='Tutorials' />
                                     </>
                                 }
@@ -463,7 +473,6 @@ const AppWrapper = observer(() => {
                     <RunPanel />
                 </div>
                 <ChartModal />
-                <TradingViewModal />
             </DesktopWrapper>
             <MobileWrapper>{!is_open && <RunPanel />}</MobileWrapper>
             <Dialog

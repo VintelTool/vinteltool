@@ -1,119 +1,91 @@
-# Deriv Trading Bot
-
-A self-hosted, visual trading-bot builder on the Deriv WebSocket API. Drag-and-drop
-strategy building with Blockly, an interactive SmartCharts chart, automated strategy
-execution, and dashboard/tutorials.
-
-> **Note:** Unlike the other templates in this repo (Rise/Fall, Accumulators, Digits)
-> which are **Next.js** apps, the bot is a **[Rsbuild](https://rsbuild.dev) + React
-> Router** single-page app. The commands, build output, and environment variables
-> below differ accordingly.
-
-## Prerequisites
-
-- Node.js 18.18 or later
-
-## Step 1: Register Your App ID
-
-1. Log in to your Deriv account and go to the [API Token page](https://app.deriv.com/account/api-token) to create a token with the required scopes.
-2. Navigate to [App Registration](https://developers.deriv.com/dashboard/) and register a new application.
-3. Set the **Redirect URI** to the URL where you will host this app (e.g. `http://localhost:4003` for local development).
-4. Copy the **App ID** shown after registration — you will need it in the next step.
-
-## Step 2: Configure `.env`
-
-Copy `.env.example` to `.env` and fill in your values:
-
-```bash
-cp .env.example .env
+```text
+VintelTool/
+|-- frontend/
+|   |-- public/
+|   |   |-- assets/
+|   |   |   |-- icons/
+|   |   |   |-- images/
+|   |   |   |-- media/
+|   |   |   `-- videos/
+|   |   |-- deriv-logo.svg
+|   |   `-- front-channel.html
+|   |-- scripts/
+|   |   `-- generate-brand-css.js
+|   |-- src/
+|   |   |-- adapters/
+|   |   |-- app/
+|   |   |-- components/
+|   |   |   |-- icons/
+|   |   |   |   `-- vintel-tool-icons.tsx
+|   |   |   `-- trading-view-chart/
+|   |   |       `-- trading-view.tsx
+|   |   |-- constants/
+|   |   |-- external/
+|   |   |-- hooks/
+|   |   |-- pages/
+|   |   |   `-- free-bots/
+|   |   |       |-- bots/
+|   |   |       |   |-- digit-percent-bot.xml
+|   |   |       |   |-- digit-streak-bot.xml
+|   |   |       |   |-- even-bot.xml
+|   |   |       |   |-- even-odd-switch.xml
+|   |   |       |   |-- hot-digit-bot.xml
+|   |   |       |   |-- odd-bot.xml
+|   |   |       |   |-- over-1-under-8.xml
+|   |   |       |   |-- over-2-under-7.xml
+|   |   |       |   |-- over-3-under-6.xml
+|   |   |       |   `-- over-4-under-5.xml
+|   |   |       |-- free-bots-data.ts
+|   |   |       |-- free-bots.scss
+|   |   |       |-- free-bots.tsx
+|   |   |       `-- index.ts
+|   |   |-- services/
+|   |   |-- stores/
+|   |   |-- styles/
+|   |   |-- translations/
+|   |   |-- types/
+|   |   |-- utils/
+|   |   |-- xml/
+|   |   |-- global.d.ts
+|   |   |-- main.tsx
+|   |   `-- public-path.ts
+|   |-- __mocks__/
+|   |   |-- fileMock.js
+|   |   |-- react-dom-server.js
+|   |   |-- styleMock.js
+|   |   `-- translation.mock.js
+|   |-- .env.production
+|   |-- .env.example
+|   |-- .gitignore
+|   |-- babel.config.js
+|   |-- brand.config.json
+|   |-- index.html
+|   |-- jest.config.ts
+|   |-- jest.setup.ts
+|   |-- package.json
+|   |-- package-lock.json
+|   |-- rsbuild.config.ts
+|   |-- tsconfig.json
+|   |-- vercel.json
+|   `-- README.md
+`-- backend/
+    `-- (not included in this repository)
 ```
 
-```env
-# Required: Deriv app id — drives OAuth login/sign-up and WebSocket connections.
-NEXT_PUBLIC_DERIV_APP_ID=your_app_id_here
+## Vercel deployment
 
-# Optional: environment + affiliate attribution.
-NEXT_PUBLIC_DERIV_ENV=production
-NEXT_PUBLIC_DERIV_REFERRAL_LINK=your_referral_link_here
+The repository root is the Vercel project root. Use `npm run build` as the build command and `dist` as the output directory; [vercel.json](./vercel.json) also configures the SPA fallback so nested routes load correctly. The project requires Node.js 22.12 or newer.
 
-# Optional: Google Drive integration (leave blank to disable).
-GD_CLIENT_ID=
-GD_APP_ID=
-GD_API_KEY=
-```
+Add these variables under **Vercel Project → Settings → Environment Variables** and select **Production**:
 
-| Variable | Description |
-|---|---|
-| `NEXT_PUBLIC_DERIV_APP_ID` | Deriv app id issued for your registered app. Drives OAuth login/sign-up and WebSocket connections. Without it, Log in / Sign up stay disabled. |
-| `NEXT_PUBLIC_DERIV_ENV` | `production` for live Deriv endpoints; `preview` (or `staging`) for staging. Read by both the bot's URL resolver and `@deriv/core` for OAuth. |
-| `NEXT_PUBLIC_DERIV_REFERRAL_LINK` | Affiliate referral link — appended as `affiliate_token` / `utm_campaign` on OAuth (optional). |
-| `GD_CLIENT_ID` / `GD_APP_ID` / `GD_API_KEY` | Google Drive integration credentials for saving/loading strategies (optional). |
+| Variable | Production value |
+| --- | --- |
+| `DERIV_APP_ID` | Your Deriv application ID |
+| `DERIV_REDIRECT_URL` | Your Vercel production URL, registered as an allowed redirect URI in the Deriv app |
+| `DERIV_OAUTH_SCOPE` | `trade` |
+| `DERIV_ENV` | `production` |
+| `DERIV_REFERRAL_LINK` | Your referral URL |
 
-> These variables are injected at **build time** via Rsbuild's `source.define`
-> (see `rsbuild.config.ts`), so re-build after changing them.
+`DERIV_REDIRECT_URL` should be the exact production callback URL (normally the production origin). If it is unset, the app uses the current origin. The app uses the same redirect URL and OAuth scope when starting and completing authorization. For local configuration, copy `.env.example` to `.env.production.local`; that local file is ignored by Git.
 
-## Branding (`brand.config.json`)
-
-The App Builder also writes branding into `brand.config.json`. Relevant `platform` keys:
-
-| Key | Description |
-|---|---|
-| `platform.name` | In-app display name (header, tab title, favicon). Set in App Builder Customise. Overridden by `NEXT_PUBLIC_DERIV_APP_NAME` when that env var is set. |
-| `platform.show_name` | `true` (default) shows the name next to the logo on desktop; `false` hides it |
-
-Tab title and favicon use `NEXT_PUBLIC_DERIV_APP_NAME` when set, otherwise `platform.name` (with a generic fallback), and are not blanked when `show_name` is false. OAuth/consent registration name is separate and is not written into these fields by App Builder.
-
-## Step 3: Local Development
-
-```bash
-npm install
-npm run dev
-```
-
-The app is available at `http://localhost:4003`. (`npm install` and `npm run dev`
-also regenerate brand CSS — see Branding below.)
-
-## Step 4: Build for Production
-
-```bash
-npm run build
-```
-
-This produces a static build in the `dist/` directory (Rsbuild output — there is no
-`.next`/`out`). Serve the contents of `dist/` from any web server or static host.
-SmartCharts engine assets are copied into `dist/js/smartcharts/` during the build.
-
-## Google Drive integration (optional)
-
-Saving/loading strategies to Google Drive stays disabled unless `GD_CLIENT_ID`,
-`GD_APP_ID`, and `GD_API_KEY` are all set. **If it's not set up in your host
-environment yet:**
-
-1. **Get the credentials** — follow Google's [Picker set-up guide](https://developers.google.com/workspace/drive/picker/guides/web-picker#set-up-environment):
-   enable the **Google Picker API** + **Drive API**, then create an **OAuth 2.0
-   Client ID** (Web application) and an **API key**. Use the project number as `GD_APP_ID`.
-2. **Authorize your domain** — add your deployed URL (e.g. `https://your-app.vercel.app`)
-   to the OAuth client's **Authorized JavaScript origins** (exact origin; no wildcards).
-3. **Set them in your host env — not in source** — add the three vars to your host
-   (Vercel → Settings → Environment Variables; Heroku → Settings → Config Vars).
-   Don't commit them to the repo.
-4. **Rebuild** — they're baked in at build time (`source.define`), so trigger a new build/deploy.
-
-> Deploying via Deriv App Builder? Open your app in **Edit** mode and enter these
-> three values — App Builder injects them into your host environment for you
-> (never into the app source).
-
-## Branding & White-labeling
-
-Branding (logo, primary color, fonts, app name) is driven by **`brand.config.json`**,
-not Next.js config:
-
-- **Colors / fonts / app name** — edit `brand.config.json`, then run
-  `npm run generate:brand-css` to bake the values into the theme CSS variables. This
-  runs automatically on `npm install`, `npm run dev`, and `npm run build`.
-- **Logo** — drop a `public/logo.<png|jpg|jpeg|webp>` to set the header logo; it is also
-  used as the favicon. Without it, a letter badge (the app name's first letter) is shown.
-- **Theme** — a light/dark toggle lives in the header; the chart re-themes with it.
-
-When assembled by the App Builder, these are configured for you (logo upload, color,
-font, and app name are injected at deploy time).
+These settings are compiled into the frontend and are public in the browser. Do not put secrets in them. After adding or changing Vercel variables, trigger a new deployment for the values to take effect.

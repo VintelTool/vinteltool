@@ -3,6 +3,7 @@ import React from 'react';
 import { createBrowserRouter, createRoutesFromElements, Route, RouterProvider } from 'react-router';
 import { cleanupUrl, handleOAuthCallback } from '@/external/deriv-core';
 import ChunkLoader from '@/components/loader/chunk-loader';
+import { getDerivOAuthRedirectUri, getDerivOAuthScope } from '@/components/shared/utils/config/config';
 import LocalStorageSyncWrapper from '@/components/localStorage-sync-wrapper';
 import RoutePromptDialog from '@/components/route-prompt-dialog';
 import { useAccountSwitching } from '@/hooks/useAccountSwitching';
@@ -83,8 +84,8 @@ function App() {
             try {
                 const authInfo = await handleOAuthCallback(window.location.href, {
                     clientId: process.env.NEXT_PUBLIC_DERIV_APP_ID || '',
-                    redirectUri: window.location.origin,
-                    scopes: 'trade',
+                    redirectUri: getDerivOAuthRedirectUri(),
+                    scopes: getDerivOAuthScope(),
                 });
 
                 const { DerivWSAccountsService } = await import('@/services/derivws-accounts.service');
@@ -106,7 +107,7 @@ function App() {
             } catch (error) {
                 console.error('OAuth callback error:', error);
             } finally {
-                cleanupUrl(window.location.origin);
+                cleanupUrl(getDerivOAuthRedirectUri());
             }
         };
 

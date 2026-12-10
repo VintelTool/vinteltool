@@ -24,6 +24,7 @@ export default class LoadModalStore {
     root_store: RootStore;
     core: TStores;
     imported_strategy_type = 'pending';
+    pending_free_bot: { name: string; xml: string } | null = null;
 
     constructor(root_store: RootStore, core: any) {
         makeObservable(this, {
@@ -52,6 +53,7 @@ export default class LoadModalStore {
             loadFileFromRecent: action.bound,
             loadFileFromLocal: action.bound,
             imported_strategy_type: observable,
+            pending_free_bot: observable,
             onActiveIndexChange: action.bound,
             onDriveOpen: action.bound,
             onEntered: action.bound,
@@ -73,6 +75,8 @@ export default class LoadModalStore {
             loadStrategyOnBotBuilder: action,
             saveStrategyToLocalStorage: action,
             updateXmlValuesOnStrategySelection: action,
+            setPendingFreeBot: action.bound,
+            loadPendingFreeBot: action.bound,
         });
 
         this.root_store = root_store;
@@ -302,6 +306,27 @@ export default class LoadModalStore {
             });
             window.Blockly.derivWorkspace.strategy_to_load = strategy.xml;
         }
+    };
+
+    setPendingFreeBot = (bot: { name: string; xml: string }) => {
+        this.pending_free_bot = bot;
+    };
+
+    loadPendingFreeBot = async () => {
+        const bot = this.pending_free_bot;
+        if (!bot) return;
+
+        this.pending_free_bot = null;
+        await this.loadStrategyToBuilder(
+            {
+                id: uuidv4(),
+                name: bot.name,
+                timestamp: Date.now(),
+                xml: bot.xml,
+                save_type: save_types.UNSAVED,
+            },
+            true
+        );
     };
 
     refreshStrategiesTheme = async () => {

@@ -38,13 +38,13 @@
     /* Brand colors - dynamically generated from brand.config.json */
     --brand-white: #ffffff;
     --brand-dark-grey: #0f172a;
-    --brand-red-coral: #3b82f6; /* legacy compatibility */
-    --brand-orange: #8b5cf6; /* legacy compatibility */
+    --brand-red-coral: #102A71; /* legacy compatibility */
+    --brand-orange: #FF6444; /* legacy compatibility */
 
     /* Dynamic brand colors (set by brand configuration) */
-    --brand-primary: #3b82f6;
-    --brand-secondary: #64748b;
-    --brand-tertiary: #8b5cf6;
+    --brand-primary: #102A71;
+    --brand-secondary: #001840;
+    --brand-tertiary: #FF6444;
     --brand-success: #10b981;
     --brand-danger: #ef4444;
     --brand-warning: #f59e0b;
@@ -52,7 +52,7 @@
     --brand-neutral: #6b7280;
 
     /* Brand typography - dynamically generated from brand.config.json */
-    --brand-font-primary: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    --brand-font-primary: Roboto;
     --brand-font-secondary: Georgia, 'Times New Roman', Times, serif;
     --brand-font-monospace: 'Courier New', Courier, monospace;
     /* [/AI] */
@@ -112,12 +112,12 @@
         --purchase-disabled-section: #{constants.$color-grey-4};
 
         // Buttons
-        --button-primary-default: var(--brand-red-coral);
-        --button-secondary-default: #{constants.$color-grey-1};
+        --button-primary-default: var(--brand-primary);
+        --button-secondary-default: var(--brand-primary);
         --button-tertiary-default: transparent;
         --button-primary-light-default: #{constants.$alpha-color-red-2};
-        --button-primary-hover: #{constants.$color-red-5};
-        --button-secondary-hover: #{constants.$alpha-color-black-3};
+        --button-primary-hover: var(--brand-secondary);
+        --button-secondary-hover: var(--brand-secondary);
         --button-tertiary-hover: #{constants.$alpha-color-red-1};
         --button-primary-light-hover: #{constants.$alpha-color-red-3};
         --button-toggle-primary: #{constants.$color-blue-3};
@@ -256,12 +256,12 @@
         --purchase-disabled-section: #{constants.$color-black};
 
         // Buttons
-        --button-primary-default: var(--brand-red-coral);
-        --button-secondary-default: #{constants.$color-grey-7};
+        --button-primary-default: var(--brand-primary);
+        --button-secondary-default: var(--brand-primary);
         --button-tertiary-default: transparent;
         --button-primary-light-default: #{constants.$alpha-color-red-2};
-        --button-primary-hover: #{constants.$color-red-5};
-        --button-secondary-hover: #{constants.$alpha-color-white-3};
+        --button-primary-hover: var(--brand-secondary);
+        --button-secondary-hover: var(--brand-secondary);
         --button-tertiary-hover: #{constants.$alpha-color-red-1};
         --button-primary-light-hover: #{constants.$alpha-color-red-3};
         --button-toggle-primary: #{constants.$color-blue-3};

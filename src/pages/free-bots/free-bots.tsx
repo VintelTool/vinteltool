@@ -1,0 +1,49 @@
+import React from 'react';
+import { observer } from 'mobx-react-lite';
+import Button from '@/components/shared_ui/button';
+import Text from '@/components/shared_ui/text';
+import { DBOT_TABS } from '@/constants/bot-contents';
+import { useStore } from '@/hooks/useStore';
+import { localize } from '@deriv-com/translations';
+import { FREE_BOTS } from './free-bots-data';
+import './free-bots.scss';
+
+const FreeBots = observer(() => {
+    const { dashboard, load_modal } = useStore();
+
+    const loadFreeBot = (bot: (typeof FREE_BOTS)[number]) => {
+        load_modal.setPendingFreeBot(bot);
+        dashboard.setActiveTab(DBOT_TABS.BOT_BUILDER);
+    };
+
+    return (
+        <div className='free-bots'>
+            <div className='free-bots__grid'>
+                {FREE_BOTS.map(bot => (
+                    <article className='free-bots__card' key={bot.id}>
+                        <Text
+                            as='h2'
+                            className='free-bots__name'
+                            color='prominent'
+                            size='xs'
+                            weight='bold'
+                            align='center'
+                        >
+                            {bot.name}
+                        </Text>
+                        <Button
+                            className='free-bots__load-button'
+                            onClick={() => loadFreeBot(bot)}
+                            primary
+                            small
+                            text={localize('Load')}
+                            type='button'
+                        />
+                    </article>
+                ))}
+            </div>
+        </div>
+    );
+});
+
+export default FreeBots;

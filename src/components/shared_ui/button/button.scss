@@ -1,10 +1,11 @@
 @use 'components/shared/styles/mixins' as *;
 
 :root {
-    --button-primary-default: #ff444f;
-    --text-colored-background: #fff;
-    --button-primary-hover: #eb3e48;
-    --button-secondary-default: #6e6e6e;
+    --button-primary-default: var(--brand-primary, #102a71);
+    --text-colored-background: var(--brand-white, #ffffff);
+    --button-primary-hover: var(--brand-secondary, #001840);
+    --button-secondary-default: var(--brand-primary, #102a71);
+    --button-secondary-hover: var(--brand-secondary, #001840);
 }
 
 .dc-btn {
@@ -142,15 +143,17 @@
     }
 
     &--secondary {
-        background: transparent;
+        background: var(--button-secondary-default);
         border: 1px solid var(--button-secondary-default);
 
         &:hover:not([disabled]) {
             background: var(--button-secondary-hover);
+            border-color: var(--button-secondary-hover);
         }
 
         &:active:not([disabled]) {
-            border: 1px solid var(--button-secondary-default);
+            background: var(--button-secondary-default);
+            border-color: var(--button-secondary-default);
         }
 
         &:disabled,
@@ -161,7 +164,7 @@
 
         .dc-btn__text,
         .dc-btn__icon {
-            color: var(--text-prominent);
+            color: var(--text-colored-background);
         }
     }
 

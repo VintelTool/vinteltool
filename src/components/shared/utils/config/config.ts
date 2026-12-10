@@ -35,6 +35,11 @@ export const WS_SERVERS = {
 // Helper Functions
 // =============================================================================
 
+export const getDerivOAuthRedirectUri = (): string =>
+    process.env.DERIV_REDIRECT_URL?.trim() || window.location.origin;
+
+export const getDerivOAuthScope = (): string => process.env.DERIV_OAUTH_SCOPE?.trim() || 'trade';
+
 // Helper to check if we're on production.
 // NEXT_PUBLIC_DERIV_ENV is the authoritative signal (set at build/deploy time and
 // also read by vendored deriv-core for OAuth), so a deployed partner domain resolves the
@@ -106,8 +111,8 @@ export const generateOAuthURL = async (prompt?: string): Promise<string> => {
 
         const config: AuthConfig = {
             clientId,
-            redirectUri: window.location.origin,
-            scopes: 'trade',
+            redirectUri: getDerivOAuthRedirectUri(),
+            scopes: getDerivOAuthScope(),
             // Without this a Bot deployed in ES/FR/PT sends its clients to an
             // English login (#804). `getInitialLanguage()` is the same reader
             // `url-redirect-utils` and `transfer-utils` use for their own `lang`

@@ -27,6 +27,8 @@ import { generateOAuthURL } from '../config';
 
 describe('generateOAuthURL language', () => {
     const OLD_ENV = process.env.NEXT_PUBLIC_DERIV_APP_ID;
+    const OLD_REDIRECT_URL = process.env.DERIV_REDIRECT_URL;
+    const OLD_OAUTH_SCOPE = process.env.DERIV_OAUTH_SCOPE;
 
     beforeEach(() => {
         process.env.NEXT_PUBLIC_DERIV_APP_ID = '34hcV8bQLzHVDtLso8juw';
@@ -34,7 +36,21 @@ describe('generateOAuthURL language', () => {
     });
 
     afterAll(() => {
-        process.env.NEXT_PUBLIC_DERIV_APP_ID = OLD_ENV;
+        if (OLD_ENV === undefined) {
+            delete process.env.NEXT_PUBLIC_DERIV_APP_ID;
+        } else {
+            process.env.NEXT_PUBLIC_DERIV_APP_ID = OLD_ENV;
+        }
+        if (OLD_REDIRECT_URL === undefined) {
+            delete process.env.DERIV_REDIRECT_URL;
+        } else {
+            process.env.DERIV_REDIRECT_URL = OLD_REDIRECT_URL;
+        }
+        if (OLD_OAUTH_SCOPE === undefined) {
+            delete process.env.DERIV_OAUTH_SCOPE;
+        } else {
+            process.env.DERIV_OAUTH_SCOPE = OLD_OAUTH_SCOPE;
+        }
     });
 
     it.each(['ES', 'FR', 'PT'])('hands the login builder the app language %s', async (code) => {
@@ -52,5 +68,33 @@ describe('generateOAuthURL language', () => {
     it('still passes EN, so a login is never left to resolve its own language', async () => {
         await generateOAuthURL();
         expect(buildAuthorizationUrl).toHaveBeenCalledWith(expect.objectContaining({ lang: 'EN' }));
+    });
+
+    it('uses the configured callback URL and OAuth scope', async () => {
+        process.env.DERIV_REDIRECT_URL = 'https://vinteltool.example';
+        process.env.DERIV_OAUTH_SCOPE = 'trade';
+
+        await generateOAuthURL();
+
+        expect(buildAuthorizationUrl).toHaveBeenCalledWith(
+            expect.objectContaining({
+                redirectUri: 'https://vinteltool.example',
+                scopes: 'trade',
+            })
+        );
+    });
+
+    it('defaults the OAuth scope to trade and the callback URL to the current origin', async () => {
+        delete process.env.DERIV_REDIRECT_URL;
+        delete process.env.DERIV_OAUTH_SCOPE;
+
+        await generateOAuthURL();
+
+        expect(buildAuthorizationUrl).toHaveBeenCalledWith(
+            expect.objectContaining({
+                redirectUri: window.location.origin,
+                scopes: 'trade',
+            })
+        );
     });
 });

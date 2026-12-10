@@ -37,7 +37,7 @@ export default class AppStore {
     }
 
     onMount = async () => {
-        const { blockly_store, run_panel } = this.root_store;
+        const { blockly_store, load_modal, run_panel } = this.root_store;
         const { ui } = this.core;
 
         let timer_counter = 1;
@@ -58,6 +58,7 @@ export default class AppStore {
 
         blockly_store.setLoading(true);
         await DBot.initWorkspace('/', this.dbot_store, this.api_helpers_store, ui.is_mobile, false);
+        await load_modal.loadPendingFreeBot();
 
         blockly_store.setContainerSize();
         blockly_store.setLoading(false);
