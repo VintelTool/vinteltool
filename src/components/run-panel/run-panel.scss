@@ -1,5 +1,26 @@
 @use 'components/shared/styles/mixins' as *;
 
+@include desktop-screen {
+    .layout .main {
+        height: calc(100vh - 13rem);
+    }
+
+    .layout .main__run-strategy-wrapper > .toolbar__section {
+        position: fixed;
+        top: auto;
+        right: auto;
+        bottom: 3.6rem;
+        left: 50%;
+        width: 36.6rem;
+        transform: translateX(-50%);
+        z-index: 2;
+    }
+
+    .layout .main__run-strategy-wrapper > .run-panel {
+        padding-top: 4rem;
+    }
+}
+
 /**
 * @define -panel
 **/
