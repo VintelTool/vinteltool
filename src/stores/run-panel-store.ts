@@ -142,7 +142,10 @@ export default class RunPanelStore {
         );
     }
 
-    setShowBotStopMessage = (show_bot_stop_message: boolean) => {
+    setShowBotStopMessage = (
+        show_bot_stop_message: boolean,
+        message: string = notification_message().bot_stop
+    ) => {
         this.show_bot_stop_message = show_bot_stop_message;
         if (!show_bot_stop_message) return;
         const handleNotificationClick = () => {
@@ -154,7 +157,7 @@ export default class RunPanelStore {
             window.location.assign(urlWithRedirect);
         };
 
-        botNotification(notification_message().bot_stop, {
+        botNotification(message, {
             label: localize('Reports'),
             onClick: handleNotificationClick,
         });
@@ -204,6 +207,7 @@ export default class RunPanelStore {
                 'Account switching is disabled while your bot is running. Please stop your bot before switching accounts.'
             )
         );
+        this.setShowBotStopMessage(false);
         runInAction(() => {
             this.setIsRunning(true);
             ui.setPromptHandler(true);
@@ -214,7 +218,6 @@ export default class RunPanelStore {
             this.setContractStage(contract_stages.STARTING);
             this.dbot.runBot();
         });
-        this.setShowBotStopMessage(false);
     };
 
     onStopButtonClick = () => {
@@ -528,6 +531,7 @@ export default class RunPanelStore {
     onBotStopEvent = () => {
         const { summary_card } = this.root_store;
         const { ui } = this.core;
+        let is_bot_restarting = false;
         const indicateBotStopped = () => {
             this.error_type = undefined;
             this.setContractStage(contract_stages.NOT_RUNNING);
@@ -542,6 +546,7 @@ export default class RunPanelStore {
             const is_bot_recoverable = shouldRestartOnError || timeMachineEnabled;
 
             if (is_bot_recoverable) {
+                is_bot_restarting = true;
                 this.error_type = undefined;
                 this.setContractStage(contract_stages.PURCHASE_SENT);
             } else {
@@ -566,6 +571,10 @@ export default class RunPanelStore {
         this.setHasOpenContract(false);
 
         summary_card.clearContractUpdateConfigValues();
+
+        if (!is_bot_restarting && !this.show_bot_stop_message) {
+            this.setShowBotStopMessage(true);
+        }
 
         // listen for new version update
         const listen_new_version = new Event('ListenPWAUpdate');

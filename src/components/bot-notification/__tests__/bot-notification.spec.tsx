@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen, waitForElementToBeRemoved } from '@test
 import userEvent from '@testing-library/user-event';
 import { isDbotRTL } from '@/external/bot-skeleton/utils/workspace';
 import { botNotification } from '../bot-notification';
+import { isThresholdStopNotification } from '../bot-notification-utils';
 
 jest.mock('@/external/bot-skeleton/utils/workspace', () => ({
     isDbotRTL: jest.fn(() => false),
@@ -41,6 +42,7 @@ describe('botNotification', () => {
         });
 
         expect(await screen.findByText(IMPORT_MESSAGE)).toBeInTheDocument();
+        expect(screen.getByText('Vintel Tool')).toBeInTheDocument();
         expect(document.querySelector('.Toastify__close-button')).toBeInTheDocument();
     });
 
@@ -51,7 +53,26 @@ describe('botNotification', () => {
         });
 
         expect(await screen.findByText(BOT_STOP_MESSAGE)).toBeInTheDocument();
+        expect(screen.getByText('Vintel Tool')).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Reports' })).toBeInTheDocument();
+    });
+
+    it('[BTN-004] identifies profit and loss threshold notifications', () => {
+        expect(isThresholdStopNotification('Profit threshold triggered. Total Profit: 10')).toBe(true);
+        expect(isThresholdStopNotification('Stop loss hit at 5', 'Notification:lossThresholdReached')).toBe(true);
+        expect(isThresholdStopNotification('A regular bot notification')).toBe(false);
+    });
+
+    it('[BTN-004] displays threshold details in the branded toast', async () => {
+        const message = 'Profit threshold triggered. Total Profit: 10';
+        renderContainer();
+        act(() => {
+            botNotification(message);
+        });
+
+        await screen.findByText(message);
+        expect(getToast(message)).toHaveTextContent('Vintel Tool');
+        expect(getToast(message)).toHaveTextContent(message);
     });
 
     it('[BTN-001] shows a toast with a custom type, class name and no close button', async () => {

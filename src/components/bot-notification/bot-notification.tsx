@@ -19,10 +19,13 @@ export const NotificationContent: React.FC<TNotificationContent> = ({ message, p
 
     return (
         <div className='notification-content' data-testid='dt_bot_notification'>
-            <div>{message}</div>
-            {primary_action && (
-                <button onClick={() => primary_action.onClick(closeToast)}>{primary_action.label}</button>
-            )}
+            <div className='notification-content__header'>Vintel Tool</div>
+            <div className='notification-content__body'>
+                <div className='notification-content__message'>{message}</div>
+                {primary_action && (
+                    <button onClick={() => primary_action.onClick(closeToast)}>{primary_action.label}</button>
+                )}
+            </div>
         </div>
     );
 };

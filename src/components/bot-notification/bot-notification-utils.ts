@@ -44,6 +44,23 @@ export const notification_message = () => ({
     xml_import_error: localize('Unsupported file format. Please import a valid XML file.'),
 });
 
+export const isThresholdStopNotification = (
+    message: string | Error,
+    variable_name?: string
+): message is string => {
+    if (typeof message !== 'string') return false;
+
+    const normalized_message = message.toLowerCase();
+    const normalized_variable = variable_name?.toLowerCase() ?? '';
+
+    return (
+        normalized_variable.includes('profitthresholdreached') ||
+        normalized_variable.includes('lossthresholdreached') ||
+        /profit threshold triggered|target profit reached|profit target reached/.test(normalized_message) ||
+        /loss threshold triggered|stop loss (?:hit|reached|triggered)|loss limit reached/.test(normalized_message)
+    );
+};
+
 export const getNotificationStyle = (): TNotificationStyle => ({
     type: 'default',
     position: getToastPosition(),
