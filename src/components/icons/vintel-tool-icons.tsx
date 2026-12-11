@@ -9,6 +9,10 @@ const Svg = ({ height = '24px', width = '24px', className, children }: TProps & 
         width={width}
         viewBox='0 0 24 24'
         fill='none'
+        stroke='currentColor'
+        strokeWidth='2'
+        strokeLinecap='round'
+        strokeLinejoin='round'
         xmlns='http://www.w3.org/2000/svg'
         aria-hidden='true'
     >
@@ -18,38 +22,51 @@ const Svg = ({ height = '24px', width = '24px', className, children }: TProps & 
 
 export const DashboardIcon = (p: TProps) => (
     <Svg {...p}>
-        <rect x='3' y='3' width='8' height='8' rx='2' fill='#4C9AFF' />
-        <rect x='13' y='3' width='8' height='5' rx='2' fill='#FF6B8A' />
-        <rect x='13' y='10' width='8' height='11' rx='2' fill='#FFC53D' />
-        <rect x='3' y='13' width='8' height='8' rx='2' fill='#3DD9A0' />
+        <path d='M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8' />
+        <path d='M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z' />
     </Svg>
 );
 
 export const BotBuilderIcon = (p: TProps) => (
     <Svg {...p}>
-        <path d='M4 9h4V7a2 2 0 1 1 4 0v2h4v4h-2a2 2 0 1 0 0 4h2v3H4z' fill='#FF8A3D' />
-        <path d='M16 9h4v4h-2a2 2 0 1 1 0 4h-2z' fill='#FFC53D' />
-        <circle cx='10' cy='14' r='1.4' fill='#fff' />
+        <path d='M11 10.27 7 3.34' />
+        <path d='m11 13.73-4 6.93' />
+        <path d='M12 22v-2' />
+        <path d='M12 2v2' />
+        <path d='M14 12h8' />
+        <path d='m17 20.66-1-1.73' />
+        <path d='m17 3.34-1 1.73' />
+        <path d='M2 12h2' />
+        <path d='m20.66 17-1.73-1' />
+        <path d='m20.66 7-1.73 1' />
+        <path d='m3.34 17 1.73-1' />
+        <path d='m3.34 7 1.73 1' />
+        <circle cx='12' cy='12' r='2' />
+        <circle cx='12' cy='12' r='8' />
     </Svg>
 );
 
 export const FreeBotsIcon = (p: TProps) => (
     <Svg {...p}>
-        <rect x='4' y='8' width='16' height='12' rx='4' fill='#3DD9A0' />
-        <rect x='11' y='3' width='2' height='5' rx='1' fill='#1FA97A' />
-        <circle cx='12' cy='3' r='1.6' fill='#FF6B8A' />
-        <circle cx='9' cy='13' r='1.8' fill='#fff' />
-        <circle cx='15' cy='13' r='1.8' fill='#fff' />
-        <rect x='9' y='16.2' width='6' height='1.6' rx='0.8' fill='#1FA97A' />
+        <path d='M12 8V4H8' />
+        <rect width='16' height='12' x='4' y='8' rx='2' />
+        <path d='M2 14h2' />
+        <path d='M20 14h2' />
+        <path d='M15 13v2' />
+        <path d='M9 13v2' />
+    </Svg>
+);
+
+export const QuickStrategyIcon = (p: TProps) => (
+    <Svg {...p}>
+        <path d='M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.72 5.57A1 1 0 0 0 13.22 9H20a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.72-5.57A1 1 0 0 0 10.78 14z' />
     </Svg>
 );
 
 export const ChartsIcon = (p: TProps) => (
     <Svg {...p}>
-        <rect x='5' y='6' width='3' height='12' rx='1' fill='#A78BFA' />
-        <rect x='10.5' y='3' width='3' height='15' rx='1' fill='#3DD9A0' />
-        <rect x='16' y='8' width='3' height='11' rx='1' fill='#FF6B8A' />
-        <rect x='3' y='20' width='18' height='1.6' rx='0.8' fill='#9CA3AF' />
+        <path d='M3 3v16a2 2 0 0 0 2 2h16' />
+        <path d='m19 9-5 5-4-4-3 3' />
     </Svg>
 );
 
@@ -63,8 +80,9 @@ export const TradingViewIcon = (p: TProps) => (
 
 export const TutorialsIcon = (p: TProps) => (
     <Svg {...p}>
-        <path d='M4 5a2 2 0 0 1 2-2h5v17H6a2 2 0 0 0-2 2z' fill='#FFC53D' />
-        <path d='M20 5a2 2 0 0 0-2-2h-5v17h5a2 2 0 0 1 2 2z' fill='#FF8A3D' />
-        <circle cx='12' cy='3.5' r='1.5' fill='#4C9AFF' />
+        <path d='M15.033 9.44a.647.647 0 0 1 0 1.12l-4.065 2.352a.645.645 0 0 1-.968-.56V7.648a.645.645 0 0 1 .967-.56z' />
+        <path d='M12 17v4' />
+        <path d='M8 21h8' />
+        <rect x='2' y='3' width='20' height='14' rx='2' />
     </Svg>
 );

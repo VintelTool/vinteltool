@@ -4,7 +4,7 @@
 import React from 'react';
 import classNames from 'classnames';
 import { observer } from 'mobx-react-lite';
-import { BotBuilderIcon, FreeBotsIcon } from '@/components/icons/vintel-tool-icons';
+import { BotBuilderIcon, QuickStrategyIcon } from '@/components/icons/vintel-tool-icons';
 import GoogleDrive from '@/components/load-modal/google-drive';
 import Dialog from '@/components/shared_ui/dialog';
 import MobileFullPageModal from '@/components/shared_ui/mobile-full-page-modal';
@@ -92,7 +92,7 @@ const Cards = observer(({ is_mobile, has_dashboard_strategies }: TCardProps) => 
         },
         {
             id: 'quick-strategy',
-            icon: <FreeBotsIcon height='48px' width='48px' />,
+            icon: <QuickStrategyIcon height='48px' width='48px' />,
             content: <Localize i18n_default_text='Quick strategy' />,
             callback: () => {
                 setActiveTab(DBOT_TABS.BOT_BUILDER);
