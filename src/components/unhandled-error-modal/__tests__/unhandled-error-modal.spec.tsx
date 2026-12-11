@@ -21,6 +21,7 @@ describe('<UnhandledErrorModal />', () => {
 
     it('renders the component with proper messages', () => {
         render(<UnhandledErrorModal />);
+        expect(screen.getByText('Vintel Tool')).toBeInTheDocument();
         expect(screen.getByText(/Sorry for the interruption/i)).toBeInTheDocument();
         expect(screen.getByText(/Our servers hit a bump. Let’s refresh to move on./i)).toBeInTheDocument();
         expect(screen.getByText('Refresh')).toBeInTheDocument();

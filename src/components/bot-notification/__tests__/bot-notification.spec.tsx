@@ -3,7 +3,11 @@ import { act, fireEvent, render, screen, waitForElementToBeRemoved } from '@test
 import userEvent from '@testing-library/user-event';
 import { isDbotRTL } from '@/external/bot-skeleton/utils/workspace';
 import { botNotification } from '../bot-notification';
-import { isThresholdStopNotification } from '../bot-notification-utils';
+import {
+    getThresholdStopFromProfit,
+    getThresholdStopType,
+    isThresholdStopNotification,
+} from '../bot-notification-utils';
 
 jest.mock('@/external/bot-skeleton/utils/workspace', () => ({
     isDbotRTL: jest.fn(() => false),
@@ -60,10 +64,20 @@ describe('botNotification', () => {
     it('[BTN-004] identifies profit and loss threshold notifications', () => {
         expect(isThresholdStopNotification('Profit threshold triggered. Total Profit: 10')).toBe(true);
         expect(isThresholdStopNotification('Stop loss hit at 5', 'Notification:lossThresholdReached')).toBe(true);
+        expect(isThresholdStopNotification('Take profit hit')).toBe(true);
         expect(isThresholdStopNotification('A regular bot notification')).toBe(false);
+        expect(getThresholdStopType('Take profit hit')).toBe('profit');
+        expect(getThresholdStopType('Stop loss hit')).toBe('loss');
     });
 
-    it('[BTN-004] displays threshold details in the branded toast', async () => {
+    it('[BTN-004] detects configured profit and loss limits when a bot stops', () => {
+        expect(getThresholdStopFromProfit(10, 10, 5)).toBe('profit');
+        expect(getThresholdStopFromProfit(-5, 10, 5)).toBe('loss');
+        expect(getThresholdStopFromProfit(4, 10, 5)).toBeNull();
+        expect(getThresholdStopFromProfit(Number.NaN, 10, 5)).toBeNull();
+    });
+
+    it('[BTN-001] displays messages in the branded toast', async () => {
         const message = 'Profit threshold triggered. Total Profit: 10';
         renderContainer();
         act(() => {

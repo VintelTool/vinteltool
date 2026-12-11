@@ -178,6 +178,28 @@
         }
     }
 
+    &__adaptive-tab-content {
+        box-sizing: border-box;
+        height: var(--tab-content-height);
+        min-width: 0;
+        overflow: hidden;
+        transition: width 0.3s ease;
+        width: 100%;
+
+        &--drawer-open {
+            width: calc(100vw - 39.8rem);
+        }
+
+        @include mobile-or-tablet-screen {
+            height: var(--tab-content-height-mobile);
+            width: 100%;
+
+            @supports (height: 100dvh) {
+                height: calc(100dvh - 12.6rem);
+            }
+        }
+    }
+
     &__run-strategy-wrapper {
         inset-inline-end: 1.6rem;
         top: 1.6rem;

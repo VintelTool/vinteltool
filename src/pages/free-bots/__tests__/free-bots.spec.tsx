@@ -19,7 +19,7 @@ jest.mock('@/components/shared_ui/button', () => ({
 
 jest.mock('@/components/shared_ui/text', () => ({
     __esModule: true,
-    default: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+    default: ({ children }: { children: React.ReactNode }) => <h2>{children}</h2>,
 }));
 
 jest.mock('@deriv-com/translations', () => ({
@@ -45,11 +45,35 @@ describe('FreeBots', () => {
     it('queues the selected XML bot and starts loading it when Blockly is ready', () => {
         render(<FreeBots />);
 
-        fireEvent.click(screen.getAllByRole('button', { name: 'Load' })[0]);
+        fireEvent.click(screen.getAllByRole('button', { name: 'Load bot' })[0]);
 
         expect(setPendingFreeBot).toHaveBeenCalledWith(FREE_BOTS[0]);
         expect(setActiveTab).toHaveBeenCalledWith(DBOT_TABS.BOT_BUILDER);
         expect(loadPendingFreeBot).toHaveBeenCalledTimes(1);
+    });
+
+    it('shows the supplied Vintel bots first in the requested order', () => {
+        render(<FreeBots />);
+
+        const names = screen.getAllByRole('heading').map(heading => heading.textContent);
+
+        expect(names.slice(0, 3)).toEqual([
+            'Vintel Ov1-Even recovery',
+            'Vintel Ov 1 Recovery Even - Recovery',
+            'Vintel Ov 1 Recovery Even',
+        ]);
+    });
+
+    it('does not show the Hot Digit Bot', () => {
+        render(<FreeBots />);
+
+        expect(screen.queryByText('Hot Digit Bot')).not.toBeInTheDocument();
+    });
+
+    it('shows the free-bot label on each card', () => {
+        render(<FreeBots />);
+
+        expect(screen.getAllByText('Free')).toHaveLength(FREE_BOTS.length);
     });
 
     it('keeps the selected bot queued while Blockly is initializing', () => {
@@ -60,7 +84,7 @@ describe('FreeBots', () => {
         });
         render(<FreeBots />);
 
-        fireEvent.click(screen.getAllByRole('button', { name: 'Load' })[0]);
+        fireEvent.click(screen.getAllByRole('button', { name: 'Load bot' })[0]);
 
         expect(setPendingFreeBot).toHaveBeenCalledWith(FREE_BOTS[0]);
         expect(loadPendingFreeBot).not.toHaveBeenCalled();

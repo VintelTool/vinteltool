@@ -30,6 +30,13 @@
             content="Import your current bot or learn how to create a trading bot from scratch with our detailed guides, FAQs, and tutorials. Start with a quick strategy!"
         />
         <title>VintelTool</title>
+        <script
+            async
+            src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"
+            onload="window.dispatchEvent(new Event('lucide:ready'))"
+            onerror="console.error('Failed to load Lucide icons from the CDN')"
+        ></script>
+        <link rel="stylesheet" href="<%= assetPrefix %>/vintel-loader.css" />
         <style>
             :root {
                 font-size: 62.5%;
@@ -49,9 +56,41 @@
         ></noscript>
         <!-- End Google Tag Manager (noscript) -->
 
+        <div id="vt-loader" class="vt-loader" role="status" aria-live="polite">
+            <div class="vt-loader__glow vt-loader__glow--primary" aria-hidden="true"></div>
+            <div class="vt-loader__glow vt-loader__glow--accent" aria-hidden="true"></div>
+            <div class="vt-loader__card">
+                <div class="vt-loader__logo" aria-hidden="true">
+                    <span class="vt-loader__corner vt-loader__corner--top-left"></span>
+                    <span class="vt-loader__corner vt-loader__corner--top-right"></span>
+                    <span class="vt-loader__corner vt-loader__corner--bottom-left"></span>
+                    <span class="vt-loader__corner vt-loader__corner--bottom-right"></span>
+                    <span class="vt-loader__mark">VT</span>
+                </div>
+                <h1 class="vt-loader__title">Welcome to Vintel Tool</h1>
+                <p class="vt-loader__tagline">Automate your trades</p>
+                <p class="vt-loader__message">
+                    Initializing DBot
+                    <span class="vt-loader__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                </p>
+                <div
+                    class="vt-loader__progress"
+                    role="progressbar"
+                    aria-label="Application loading"
+                    aria-valuemin="0"
+                    aria-valuemax="100"
+                    aria-valuenow="0"
+                    aria-live="off"
+                >
+                    <div class="vt-loader__progress-fill"></div>
+                </div>
+                <div class="vt-loader__percent" aria-hidden="true">0%</div>
+            </div>
+        </div>
         <div id="modal_root" class="modal-root"></div>
         <div id="popup_root" class="popup-root"></div>
         <div id="root"></div>
+        <script defer src="<%= assetPrefix %>/vintel-loader.js"></script>
         <!-- LiveChat script -->
         <script type="text/javascript" defer>
             window.__lc = window.__lc || {};

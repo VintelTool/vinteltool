@@ -368,6 +368,9 @@ const AppWrapper = observer(() => {
         }
     };
     // [/AI]
+    const adaptive_tab_class = classNames('main__adaptive-tab-content', {
+        'main__adaptive-tab-content--drawer-open': isDesktop && is_drawer_open,
+    });
     return (
         <React.Fragment>
             <div className='main'>
@@ -415,7 +418,9 @@ const AppWrapper = observer(() => {
                                 }
                                 id='id-free-bots'
                             >
-                                <FreeBots />
+                                <div className={adaptive_tab_class}>
+                                    <FreeBots />
+                                </div>
                             </div>
                             <div
                                 label={
@@ -426,7 +431,9 @@ const AppWrapper = observer(() => {
                                 }
                                 id='id-trading-view'
                             >
-                                <TradingViewComponent />
+                                <div className={adaptive_tab_class}>
+                                    <TradingViewComponent />
+                                </div>
                             </div>
                             <div
                                 label={

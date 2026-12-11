@@ -28,8 +28,9 @@
     height: 0;
 
     &__container {
-        height: var(--bot-content-height) !important;
-        top: 10.4rem !important;
+        height: calc(100vh - 20rem) !important;
+        top: 12rem !important;
+        bottom: 8rem !important;
         width: 36.6rem !important;
         right: 0;
 

@@ -1,5 +1,6 @@
 import React from 'react';
 import { observer } from 'mobx-react-lite';
+import { LucideIcon } from '@/components/icons/vintel-tool-icons';
 import Button from '@/components/shared_ui/button';
 import Text from '@/components/shared_ui/text';
 import { DBOT_TABS } from '@/constants/bot-contents';
@@ -24,22 +25,29 @@ const FreeBots = observer(() => {
             <div className='free-bots__grid'>
                 {FREE_BOTS.map(bot => (
                     <article className='free-bots__card' key={bot.id}>
+                        <span className='free-bots__ribbon' aria-hidden='true'>
+                            FREE
+                        </span>
+                        <div className='free-bots__card-top'>
+                            <span className='free-bots__tag'>{localize('Free')}</span>
+                        </div>
                         <Text
                             as='h2'
                             className='free-bots__name'
                             color='prominent'
                             size='xs'
                             weight='bold'
-                            align='center'
+                            align='left'
                         >
                             {bot.name}
                         </Text>
                         <Button
                             className='free-bots__load-button'
+                            icon={<LucideIcon name='download' height='22px' width='22px' />}
                             onClick={() => loadFreeBot(bot)}
+                            large
                             primary
-                            small
-                            text={localize('Load')}
+                            text={localize('Load bot')}
                             type='button'
                         />
                     </article>

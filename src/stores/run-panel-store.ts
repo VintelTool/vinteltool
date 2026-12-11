@@ -1,7 +1,11 @@
 // @ts-nocheck — vendored bot code with known upstream type gaps; see AGENTS.md
 import { action, computed, makeObservable, observable, reaction, runInAction } from 'mobx';
 import { botNotification } from '@/components/bot-notification/bot-notification';
-import { notification_message } from '@/components/bot-notification/bot-notification-utils';
+import {
+    getThresholdStopFromProfit,
+    notification_message,
+    type TThresholdStopType,
+} from '@/components/bot-notification/bot-notification-utils';
 import { generateOAuthURL, isSafari, mobileOSDetect, standalone_routes } from '@/components/shared';
 import { contract_stages, TContractStage } from '@/constants/contract-stage';
 import { run_panel } from '@/constants/run-panel';
@@ -75,6 +79,7 @@ export default class RunPanelStore {
             registerReactions: action,
             onBotRunningEvent: action,
             onBotStopEvent: action,
+            showThresholdStopDialog: action,
             onBotReadyEvent: action,
             onBotTradeAgain: action,
             onContractStatusEvent: action,
@@ -161,6 +166,55 @@ export default class RunPanelStore {
             label: localize('Reports'),
             onClick: handleNotificationClick,
         });
+    };
+
+    showThresholdStopDialog = (threshold_type: TThresholdStopType, profit?: number, limit?: number) => {
+        this.show_bot_stop_message = true;
+        this.onOkButtonClick = this.onCloseDialog;
+        this.onCancelButtonClick = null;
+        const currency = this.core.client.currency || 'USD';
+        const is_profit = threshold_type === 'profit';
+        let message = localize(is_profit ? 'Take profit hit' : 'Stop loss hit');
+        if (
+            typeof profit === 'number' &&
+            typeof limit === 'number' &&
+            Number.isFinite(profit) &&
+            Number.isFinite(limit)
+        ) {
+            const formatted_profit = `${profit >= 0 ? '+' : ''}${profit.toFixed(2)}`;
+            message = `${is_profit ? 'Take profit hit!' : 'Stop loss hit.'} Net profit ${formatted_profit} ${currency}. ${
+                is_profit ? 'Take Profit' : 'Stop Loss'
+            } ${limit.toFixed(2)} ${currency}.`;
+        }
+        this.dialog_options = {
+            title: localize('Vintel Tool'),
+            message,
+            confirm_button_text: localize('Ok'),
+        };
+        this.is_dialog_open = true;
+    };
+
+    getBotLimit = (name_pattern: RegExp): number | null => {
+        const blocks = window.Blockly?.derivWorkspace?.getAllBlocks() || [];
+        for (const block of blocks) {
+            if (block.type !== 'variables_set') continue;
+            const name = block.getField('VAR')?.getText()?.trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+            if (!name || !name_pattern.test(name)) continue;
+            const raw_value = block.getInputTargetBlock('VALUE')?.getFieldValue('NUM');
+            const value = Math.abs(Number(raw_value));
+            if (Number.isFinite(value) && value > 0) return value;
+        }
+        return null;
+    };
+
+    showLimitDialog = (profit: number) => {
+        const take_profit = this.getBotLimit(/(?:takeprofit|targetprofit|profitthreshold|profitlimit|tp)$/i);
+        const stop_loss = this.getBotLimit(/(?:stoploss|maxloss|lossthreshold|losslimit|sl)$/i);
+        const threshold_type = getThresholdStopFromProfit(profit, take_profit, stop_loss);
+        if (!threshold_type) return;
+
+        const limit = threshold_type === 'profit' ? take_profit : stop_loss;
+        if (limit !== null) this.showThresholdStopDialog(threshold_type, profit, limit);
     };
 
     onRunButtonClick = async () => {
@@ -413,10 +467,10 @@ export default class RunPanelStore {
         };
         this.onCancelButtonClick = this.onCloseDialog;
         this.dialog_options = {
-            title: localize('Are you sure?'),
-            message: localize(
+            title: localize('Vintel Tool'),
+            message: `${localize('Are you sure?')} ${localize(
                 'This will clear all data in the summary, transactions, and journal panels. All counters will be reset to zero.'
-            ),
+            )}`,
         };
         this.is_dialog_open = true;
     };
@@ -501,6 +555,19 @@ export default class RunPanelStore {
             }
         );
 
+        let start_profit = 0;
+        const disposeThresholdStopListener = reaction(
+            () => this.is_running,
+            is_running => {
+                const total_profit = Number(this.root_store.transactions?.statistics?.total_profit || 0);
+                if (is_running) {
+                    start_profit = total_profit;
+                    return;
+                }
+                this.showLimitDialog(total_profit - start_profit);
+            }
+        );
+
         return () => {
             if (typeof disposeIsSocketOpenedListener === 'function') {
                 disposeIsSocketOpenedListener();
@@ -513,6 +580,8 @@ export default class RunPanelStore {
             if (typeof disposeStopBotListener === 'function') {
                 disposeStopBotListener();
             }
+
+            disposeThresholdStopListener();
         };
     };
 

@@ -4,7 +4,7 @@ import { v4 as uuidv4 } from 'uuid';
 /* [AI] - Analytics removed - utility functions moved to @/utils/account-helpers */
 import { isVirtualAccount } from '@/utils/account-helpers';
 /* [/AI] */
-import { isThresholdStopNotification } from '@/components/bot-notification/bot-notification-utils';
+import { getThresholdStopType } from '@/components/bot-notification/bot-notification-utils';
 import { formatDate } from '@/components/shared';
 import { run_panel } from '@/constants/run-panel';
 import { LogTypes, MessageTypes } from '@/external/bot-skeleton';
@@ -211,9 +211,8 @@ export default class JournalStore {
         const { message, className, message_type, sound, block_id, variable_name } = data;
         const selected_quick_strategy = quick_strategy.selected_strategy_for_notofy;
 
-        if (isThresholdStopNotification(message, variable_name)) {
-            run_panel.setShowBotStopMessage(true, message);
-        }
+        const threshold_stop_type = getThresholdStopType(message, variable_name);
+        if (threshold_stop_type) run_panel.showThresholdStopDialog(threshold_stop_type);
 
         // Special handling for stat notifications by block_id
         const isStatNotification =

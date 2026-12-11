@@ -145,6 +145,7 @@ const AppContent = observer(() => {
             console.error('Failed to initialize app stores:', error);
         } finally {
             setIsLoading(false);
+            window.dispatchEvent(new Event('vintel:app-ready'));
         }
     }, []);
 

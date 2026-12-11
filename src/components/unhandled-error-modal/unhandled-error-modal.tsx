@@ -11,6 +11,9 @@ import Text from '../shared_ui/text';
 
 const ModalContent = () => (
     <div className='unhandled-error'>
+        <Text className='unhandled-error__brand' as='p' weight='bold'>
+            Vintel Tool
+        </Text>
         <DerivLightUserErrorIcon height='120px' width='120px' />
 
         <Text

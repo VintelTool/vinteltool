@@ -20,6 +20,12 @@ describe('<ErrorModalContent />', () => {
         document.body.removeChild(modal_root_el);
     });
     const error_message = 'You have reached the rate limit of requests per second. Please try later.';
+    it('shows Vintel Tool branding on the centered refresh card', () => {
+        render(<ErrorModalContent error_message={error_message} />);
+
+        expect(screen.getByText('Vintel Tool')).toBeInTheDocument();
+    });
+
     it('should renders the error message', () => {
         render(<ErrorModalContent error_message={error_message} />);
         const error_description = screen.getByText(

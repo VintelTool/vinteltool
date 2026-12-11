@@ -1,0 +1,505 @@
+<xml xmlns="https://developers.google.com/blockly/xml" is_dbot="true" collection="false">
+  <variables>
+    <variable id="var_Stake">Stake</variable>
+    <variable id="var_TakeProfit">TakeProfit</variable>
+    <variable id="var_StopLoss">StopLoss</variable>
+    <variable id="var_Martingale">Martingale</variable>
+    <variable id="var_Ticks">Ticks</variable>
+    <variable id="var_TotalProfit">TotalProfit</variable>
+    <variable id="var_Digits">Digits</variable>
+    <variable id="var_MinCount">MinCount</variable>
+    <variable id="var_LeastDigit">LeastDigit</variable>
+    <variable id="var_Count">Count</variable>
+    <variable id="var_item">item</variable>
+    <variable id="var_digit">digit</variable>
+  </variables>
+  <block type="trade_definition" id="vt0053" deletable="false" x="0" y="0">
+    <statement name="TRADE_OPTIONS">
+      <block type="trade_definition_market" id="vt0054" deletable="false" movable="false">
+        <field name="MARKET_LIST">synthetic_index</field>
+        <field name="SUBMARKET_LIST">random_index</field>
+        <field name="SYMBOL_LIST">1HZ25V</field>
+        <next>
+          <block type="trade_definition_tradetype" id="vt0055" deletable="false" movable="false">
+            <field name="TRADETYPECAT_LIST">digits</field>
+            <field name="TRADETYPE_LIST">overunder</field>
+            <next>
+              <block type="trade_definition_contracttype" id="vt0056" deletable="false" movable="false">
+                <field name="TYPE_LIST">DIGITOVER</field>
+                <next>
+                  <block type="trade_definition_candleinterval" id="vt0057" deletable="false" movable="false">
+                    <field name="CANDLEINTERVAL_LIST">60</field>
+                    <next>
+                      <block type="trade_definition_restartbuysell" id="vt0058" deletable="false" movable="false">
+                        <field name="TIME_MACHINE_ENABLED">FALSE</field>
+                        <next>
+                          <block type="trade_definition_restartonerror" id="vt0059" deletable="false" movable="false">
+                            <field name="RESTARTONERROR">TRUE</field>
+                          </block>
+                        </next>
+                      </block>
+                    </next>
+                  </block>
+                </next>
+              </block>
+            </next>
+          </block>
+        </next>
+      </block>
+    </statement>
+    <statement name="INITIALIZATION">
+      <block type="variables_set" id="vt0002">
+        <field name="VAR" id="var_Stake">Stake</field>
+        <value name="VALUE">
+          <block type="math_number" id="vt0001">
+            <field name="NUM">1</field>
+          </block>
+        </value>
+        <next>
+          <block type="variables_set" id="vt0004">
+            <field name="VAR" id="var_TakeProfit">TakeProfit</field>
+            <value name="VALUE">
+              <block type="math_number" id="vt0003">
+                <field name="NUM">5</field>
+              </block>
+            </value>
+            <next>
+              <block type="variables_set" id="vt0006">
+                <field name="VAR" id="var_StopLoss">StopLoss</field>
+                <value name="VALUE">
+                  <block type="math_number" id="vt0005">
+                    <field name="NUM">30</field>
+                  </block>
+                </value>
+                <next>
+                  <block type="variables_set" id="vt0008">
+                    <field name="VAR" id="var_Martingale">Martingale</field>
+                    <value name="VALUE">
+                      <block type="math_number" id="vt0007">
+                        <field name="NUM">2</field>
+                      </block>
+                    </value>
+                    <next>
+                      <block type="variables_set" id="vt0010">
+                        <field name="VAR" id="var_Ticks">Ticks</field>
+                        <value name="VALUE">
+                          <block type="math_number" id="vt0009">
+                            <field name="NUM">1</field>
+                          </block>
+                        </value>
+                        <next>
+                          <block type="variables_set" id="vt0012">
+                            <field name="VAR" id="var_TotalProfit">TotalProfit</field>
+                            <value name="VALUE">
+                              <block type="math_number" id="vt0011">
+                                <field name="NUM">0</field>
+                              </block>
+                            </value>
+                          </block>
+                        </next>
+                      </block>
+                    </next>
+                  </block>
+                </next>
+              </block>
+            </next>
+          </block>
+        </next>
+      </block>
+    </statement>
+    <statement name="SUBMARKET">
+      <block type="trade_definition_tradeoptions" id="vt0060">
+        <mutation has_first_barrier="false" has_second_barrier="false" has_prediction="true"/>
+        <field name="DURATIONTYPE_LIST">t</field>
+        <value name="DURATION">
+          <block type="variables_get" id="vt0061">
+            <field name="VAR" id="var_Ticks">Ticks</field>
+          </block>
+        </value>
+        <value name="AMOUNT">
+          <block type="variables_get" id="vt0062">
+            <field name="VAR" id="var_Stake">Stake</field>
+          </block>
+        </value>
+        <value name="PREDICTION">
+          <block type="math_number" id="vt0052">
+            <field name="NUM">1</field>
+          </block>
+        </value>
+      </block>
+    </statement>
+  </block>
+  <block type="before_purchase" id="vt0063" deletable="false" x="0" y="620">
+    <statement name="BEFOREPURCHASE_STACK">
+      <block type="variables_set" id="vt0014">
+        <field name="VAR" id="var_Digits">Digits</field>
+        <value name="VALUE">
+          <block type="lastDigitList" id="vt0013"/>
+        </value>
+        <next>
+          <block type="variables_set" id="vt0016">
+            <field name="VAR" id="var_MinCount">MinCount</field>
+            <value name="VALUE">
+              <block type="math_number" id="vt0015">
+                <field name="NUM">100000</field>
+              </block>
+            </value>
+            <next>
+              <block type="variables_set" id="vt0018">
+                <field name="VAR" id="var_LeastDigit">LeastDigit</field>
+                <value name="VALUE">
+                  <block type="math_number" id="vt0017">
+                    <field name="NUM">0</field>
+                  </block>
+                </value>
+                <next>
+                  <block type="controls_for" id="vt0039">
+                    <field name="VAR" id="var_digit">digit</field>
+                    <value name="FROM">
+                      <block type="math_number" id="vt0040">
+                        <field name="NUM">0</field>
+                      </block>
+                    </value>
+                    <value name="TO">
+                      <block type="math_number" id="vt0041">
+                        <field name="NUM">9</field>
+                      </block>
+                    </value>
+                    <value name="BY">
+                      <block type="math_number" id="vt0042">
+                        <field name="NUM">1</field>
+                      </block>
+                    </value>
+                    <statement name="DO">
+                      <block type="variables_set" id="vt0020">
+                        <field name="VAR" id="var_Count">Count</field>
+                        <value name="VALUE">
+                          <block type="math_number" id="vt0019">
+                            <field name="NUM">0</field>
+                          </block>
+                        </value>
+                        <next>
+                          <block type="controls_forEach" id="vt0030">
+                            <field name="VAR" id="var_item">item</field>
+                            <value name="LIST">
+                              <block type="variables_get" id="vt0021">
+                                <field name="VAR" id="var_Digits">Digits</field>
+                              </block>
+                            </value>
+                            <statement name="DO">
+                              <block type="controls_if" id="vt0029">
+                                <value name="IF0">
+                                  <block type="logic_compare" id="vt0024">
+                                    <field name="OP">EQ</field>
+                                    <value name="A">
+                                      <block type="variables_get" id="vt0022">
+                                        <field name="VAR" id="var_item">item</field>
+                                      </block>
+                                    </value>
+                                    <value name="B">
+                                      <block type="variables_get" id="vt0023">
+                                        <field name="VAR" id="var_digit">digit</field>
+                                      </block>
+                                    </value>
+                                  </block>
+                                </value>
+                                <statement name="DO0">
+                                  <block type="variables_set" id="vt0028">
+                                    <field name="VAR" id="var_Count">Count</field>
+                                    <value name="VALUE">
+                                      <block type="math_arithmetic" id="vt0027">
+                                        <field name="OP">ADD</field>
+                                        <value name="A">
+                                          <block type="variables_get" id="vt0025">
+                                            <field name="VAR" id="var_Count">Count</field>
+                                          </block>
+                                        </value>
+                                        <value name="B">
+                                          <block type="math_number" id="vt0026">
+                                            <field name="NUM">1</field>
+                                          </block>
+                                        </value>
+                                      </block>
+                                    </value>
+                                  </block>
+                                </statement>
+                              </block>
+                            </statement>
+                            <next>
+                              <block type="controls_if" id="vt0038">
+                                <value name="IF0">
+                                  <block type="logic_compare" id="vt0033">
+                                    <field name="OP">LT</field>
+                                    <value name="A">
+                                      <block type="variables_get" id="vt0031">
+                                        <field name="VAR" id="var_Count">Count</field>
+                                      </block>
+                                    </value>
+                                    <value name="B">
+                                      <block type="variables_get" id="vt0032">
+                                        <field name="VAR" id="var_MinCount">MinCount</field>
+                                      </block>
+                                    </value>
+                                  </block>
+                                </value>
+                                <statement name="DO0">
+                                  <block type="variables_set" id="vt0035">
+                                    <field name="VAR" id="var_MinCount">MinCount</field>
+                                    <value name="VALUE">
+                                      <block type="variables_get" id="vt0034">
+                                        <field name="VAR" id="var_Count">Count</field>
+                                      </block>
+                                    </value>
+                                    <next>
+                                      <block type="variables_set" id="vt0037">
+                                        <field name="VAR" id="var_LeastDigit">LeastDigit</field>
+                                        <value name="VALUE">
+                                          <block type="variables_get" id="vt0036">
+                                            <field name="VAR" id="var_digit">digit</field>
+                                          </block>
+                                        </value>
+                                      </block>
+                                    </next>
+                                  </block>
+                                </statement>
+                              </block>
+                            </next>
+                          </block>
+                        </next>
+                      </block>
+                    </statement>
+                    <next>
+                      <block type="controls_if" id="vt0051">
+                        <value name="IF0">
+                          <block type="logic_operation" id="vt0049">
+                            <field name="OP">AND</field>
+                            <value name="A">
+                              <block type="logic_compare" id="vt0045">
+                                <field name="OP">LTE</field>
+                                <value name="A">
+                                  <block type="variables_get" id="vt0043">
+                                    <field name="VAR" id="var_LeastDigit">LeastDigit</field>
+                                  </block>
+                                </value>
+                                <value name="B">
+                                  <block type="math_number" id="vt0044">
+                                    <field name="NUM">2</field>
+                                  </block>
+                                </value>
+                              </block>
+                            </value>
+                            <value name="B">
+                              <block type="logic_compare" id="vt0048">
+                                <field name="OP">LTE</field>
+                                <value name="A">
+                                  <block type="last_digit" id="vt0046"/>
+                                </value>
+                                <value name="B">
+                                  <block type="math_number" id="vt0047">
+                                    <field name="NUM">1</field>
+                                  </block>
+                                </value>
+                              </block>
+                            </value>
+                          </block>
+                        </value>
+                        <statement name="DO0">
+                          <block type="purchase" id="vt0050">
+                            <field name="PURCHASE_LIST">DIGITOVER</field>
+                          </block>
+                        </statement>
+                      </block>
+                    </next>
+                  </block>
+                </next>
+              </block>
+            </next>
+          </block>
+        </next>
+      </block>
+    </statement>
+  </block>
+  <block type="after_purchase" id="vt0100" deletable="false" x="900" y="620">
+    <statement name="AFTERPURCHASE_STACK">
+      <block type="variables_set" id="vt0067">
+        <field name="VAR" id="var_TotalProfit">TotalProfit</field>
+        <value name="VALUE">
+          <block type="math_arithmetic" id="vt0066">
+            <field name="OP">ADD</field>
+            <value name="A">
+              <block type="variables_get" id="vt0064">
+                <field name="VAR" id="var_TotalProfit">TotalProfit</field>
+              </block>
+            </value>
+            <value name="B">
+              <block type="read_details" id="vt0065">
+                <field name="DETAIL_INDEX">4</field>
+              </block>
+            </value>
+          </block>
+        </value>
+        <next>
+          <block type="controls_if" id="vt0099">
+            <mutation else="1"/>
+            <value name="IF0">
+              <block type="contract_check_result" id="vt0068">
+                <field name="CHECK_RESULT">win</field>
+              </block>
+            </value>
+            <statement name="DO0">
+              <block type="controls_if" id="vt0077">
+                <mutation else="1"/>
+                <value name="IF0">
+                  <block type="logic_compare" id="vt0071">
+                    <field name="OP">GTE</field>
+                    <value name="A">
+                      <block type="variables_get" id="vt0069">
+                        <field name="VAR" id="var_TotalProfit">TotalProfit</field>
+                      </block>
+                    </value>
+                    <value name="B">
+                      <block type="variables_get" id="vt0070">
+                        <field name="VAR" id="var_TakeProfit">TakeProfit</field>
+                      </block>
+                    </value>
+                  </block>
+                </value>
+                <statement name="DO0">
+                  <block type="notify" id="vt0075">
+                    <field name="NOTIFICATION_TYPE">success</field>
+                    <field name="NOTIFICATION_SOUND">silent</field>
+                    <value name="MESSAGE">
+                      <block type="text_join" id="vt0074">
+                        <mutation items="2"/>
+                        <value name="ADD0">
+                          <block type="text" id="vt0072">
+                            <field name="TEXT">Vintel Tool: take profit reached. Total profit </field>
+                          </block>
+                        </value>
+                        <value name="ADD1">
+                          <block type="variables_get" id="vt0073">
+                            <field name="VAR" id="var_TotalProfit">TotalProfit</field>
+                          </block>
+                        </value>
+                      </block>
+                    </value>
+                  </block>
+                </statement>
+                <statement name="ELSE">
+                  <block type="trade_again" id="vt0076"/>
+                </statement>
+              </block>
+            </statement>
+            <statement name="ELSE">
+              <block type="controls_if" id="vt0098">
+                <mutation else="1"/>
+                <value name="IF0">
+                  <block type="logic_compare" id="vt0082">
+                    <field name="OP">LTE</field>
+                    <value name="A">
+                      <block type="variables_get" id="vt0078">
+                        <field name="VAR" id="var_TotalProfit">TotalProfit</field>
+                      </block>
+                    </value>
+                    <value name="B">
+                      <block type="math_arithmetic" id="vt0081">
+                        <field name="OP">MINUS</field>
+                        <value name="A">
+                          <block type="math_number" id="vt0079">
+                            <field name="NUM">0</field>
+                          </block>
+                        </value>
+                        <value name="B">
+                          <block type="variables_get" id="vt0080">
+                            <field name="VAR" id="var_StopLoss">StopLoss</field>
+                          </block>
+                        </value>
+                      </block>
+                    </value>
+                  </block>
+                </value>
+                <statement name="DO0">
+                  <block type="notify" id="vt0086">
+                    <field name="NOTIFICATION_TYPE">error</field>
+                    <field name="NOTIFICATION_SOUND">silent</field>
+                    <value name="MESSAGE">
+                      <block type="text_join" id="vt0085">
+                        <mutation items="2"/>
+                        <value name="ADD0">
+                          <block type="text" id="vt0083">
+                            <field name="TEXT">Vintel Tool: stop loss reached. Total profit </field>
+                          </block>
+                        </value>
+                        <value name="ADD1">
+                          <block type="variables_get" id="vt0084">
+                            <field name="VAR" id="var_TotalProfit">TotalProfit</field>
+                          </block>
+                        </value>
+                      </block>
+                    </value>
+                  </block>
+                </statement>
+                <statement name="ELSE">
+                  <block type="notify" id="vt0097">
+                    <field name="NOTIFICATION_TYPE">warn</field>
+                    <field name="NOTIFICATION_SOUND">silent</field>
+                    <value name="MESSAGE">
+                      <block type="text_join" id="vt0096">
+                        <mutation items="2"/>
+                        <value name="ADD0">
+                          <block type="text" id="vt0087">
+                            <field name="TEXT">Vintel Tool: Over 1 lost. Load Vintel Ov 1 Recovery Even - Recovery on Volatility 25 (1s). First Even stake: </field>
+                          </block>
+                        </value>
+                        <value name="ADD1">
+                          <block type="math_arithmetic" id="vt0095">
+                            <field name="OP">DIVIDE</field>
+                            <value name="A">
+                              <block type="math_round" id="vt0093">
+                                <field name="OP">ROUND</field>
+                                <value name="NUM">
+                                  <block type="math_arithmetic" id="vt0092">
+                                    <field name="OP">MULTIPLY</field>
+                                    <value name="A">
+                                      <block type="math_arithmetic" id="vt0090">
+                                        <field name="OP">MULTIPLY</field>
+                                        <value name="A">
+                                          <block type="variables_get" id="vt0088">
+                                            <field name="VAR" id="var_Stake">Stake</field>
+                                          </block>
+                                        </value>
+                                        <value name="B">
+                                          <block type="variables_get" id="vt0089">
+                                            <field name="VAR" id="var_Martingale">Martingale</field>
+                                          </block>
+                                        </value>
+                                      </block>
+                                    </value>
+                                    <value name="B">
+                                      <block type="math_number" id="vt0091">
+                                        <field name="NUM">100</field>
+                                      </block>
+                                    </value>
+                                  </block>
+                                </value>
+                              </block>
+                            </value>
+                            <value name="B">
+                              <block type="math_number" id="vt0094">
+                                <field name="NUM">100</field>
+                              </block>
+                            </value>
+                          </block>
+                        </value>
+                      </block>
+                    </value>
+                  </block>
+                </statement>
+              </block>
+            </statement>
+          </block>
+        </next>
+      </block>
+    </statement>
+  </block>
+</xml>

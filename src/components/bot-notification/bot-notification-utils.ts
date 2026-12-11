@@ -44,22 +44,50 @@ export const notification_message = () => ({
     xml_import_error: localize('Unsupported file format. Please import a valid XML file.'),
 });
 
-export const isThresholdStopNotification = (
+export type TThresholdStopType = 'profit' | 'loss';
+
+export const getThresholdStopFromProfit = (
+    profit: number,
+    take_profit: number | null,
+    stop_loss: number | null
+): TThresholdStopType | null => {
+    if (!Number.isFinite(profit)) return null;
+    if (take_profit !== null && take_profit > 0 && profit >= take_profit - 0.001) return 'profit';
+    if (stop_loss !== null && stop_loss > 0 && profit <= -stop_loss + 0.001) return 'loss';
+    return null;
+};
+
+export const getThresholdStopType = (
     message: string | Error,
     variable_name?: string
-): message is string => {
-    if (typeof message !== 'string') return false;
+): TThresholdStopType | null => {
+    if (typeof message !== 'string') return null;
 
     const normalized_message = message.toLowerCase();
     const normalized_variable = variable_name?.toLowerCase() ?? '';
 
-    return (
-        normalized_variable.includes('profitthresholdreached') ||
-        normalized_variable.includes('lossthresholdreached') ||
-        /profit threshold triggered|target profit reached|profit target reached/.test(normalized_message) ||
-        /loss threshold triggered|stop loss (?:hit|reached|triggered)|loss limit reached/.test(normalized_message)
-    );
+    if (normalized_variable.includes('profitthresholdreached')) return 'profit';
+    if (normalized_variable.includes('lossthresholdreached')) return 'loss';
+    if (
+        /profit threshold (?:hit|reached|triggered)|target profit reached|profit target reached|take profit (?:hit|reached)/.test(
+            normalized_message
+        )
+    ) {
+        return 'profit';
+    }
+    if (
+        /loss threshold (?:hit|reached|triggered)|stop loss (?:hit|reached|triggered)|loss limit reached/.test(
+            normalized_message
+        )
+    ) {
+        return 'loss';
+    }
+
+    return null;
 };
+
+export const isThresholdStopNotification = (message: string | Error, variable_name?: string): message is string =>
+    getThresholdStopType(message, variable_name) !== null;
 
 export const getNotificationStyle = (): TNotificationStyle => ({
     type: 'default',

@@ -8,15 +8,24 @@ VintelTool/
 |   |   |   |-- media/
 |   |   |   `-- videos/
 |   |   |-- deriv-logo.svg
-|   |   `-- front-channel.html
+|   |   |-- front-channel.html
+|   |   |-- vintel-loader.css
+|   |   `-- vintel-loader.js
 |   |-- scripts/
 |   |   `-- generate-brand-css.js
 |   |-- src/
 |   |   |-- adapters/
 |   |   |-- app/
+|   |   |   `-- vintel-theme.scss
 |   |   |-- components/
 |   |   |   |-- icons/
+|   |   |   |   |-- __tests__/
+|   |   |   |   |   `-- vintel-tool-icons.spec.tsx
 |   |   |   |   `-- vintel-tool-icons.tsx
+|   |   |   |-- loader/
+|   |   |   |   |-- __tests__/
+|   |   |   |   |   `-- chunk-loader.spec.tsx
+|   |   |   |   `-- chunk-loader.tsx
 |   |   |   `-- trading-view-chart/
 |   |   |       `-- trading-view.tsx
 |   |   |-- constants/
@@ -24,7 +33,12 @@ VintelTool/
 |   |   |-- hooks/
 |   |   |-- pages/
 |   |   |   `-- free-bots/
+|   |   |       |-- __tests__/
+|   |   |       |   `-- free-bots.spec.tsx
 |   |   |       |-- bots/
+|   |   |       |   |-- vintel-ov1-even-recovery.xml
+|   |   |       |   |-- vintel-ov-1-recovery-even-recovery.xml
+|   |   |       |   |-- vintel-ov-1-recovery-even.xml
 |   |   |       |   |-- digit-percent-bot.xml
 |   |   |       |   |-- digit-streak-bot.xml
 |   |   |       |   |-- even-bot.xml
