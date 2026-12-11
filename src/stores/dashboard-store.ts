@@ -1,6 +1,7 @@
 // @ts-nocheck — vendored bot code with known upstream type gaps; see AGENTS.md
 import DOMPurify from 'dompurify';
 import { action, makeObservable, observable, reaction } from 'mobx';
+import { migrateLegacyActiveTab } from '@/constants/bot-contents';
 import { botNotification } from '@/components/bot-notification/bot-notification';
 import { notification_message, NOTIFICATION_TYPE } from '@/components/bot-notification/bot-notification-utils';
 import { TStores } from '@deriv/stores/types';
@@ -123,6 +124,7 @@ export default class DashboardStore implements IDashboardStore {
         });
         this.root_store = root_store;
         this.core = core;
+        this.active_tab = migrateLegacyActiveTab();
 
         const getUserGuideContent = [...user_guide_content()].map(
             item => `${item.search_id}# ${item.content?.toLowerCase()}`

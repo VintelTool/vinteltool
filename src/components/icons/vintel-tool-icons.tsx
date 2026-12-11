@@ -13,6 +13,7 @@ export type LucideIconName =
     | 'cog'
     | 'bot'
     | 'chart-line'
+    | 'activity'
     | 'monitor-play'
     | 'candlestick-chart'
     | 'sparkles'
@@ -64,6 +65,7 @@ export const LucideIcon = ({ name, height = '24px', width = '24px', className }:
 export const DashboardIcon = (p: TProps) => <LucideIcon {...p} name='house' />;
 export const BotBuilderIcon = (p: TProps) => <LucideIcon {...p} name='cog' />;
 export const FreeBotsIcon = (p: TProps) => <LucideIcon {...p} name='bot' />;
+export const MarketPilotIcon = (p: TProps) => <LucideIcon {...p} name='activity' />;
 export const QuickStrategyIcon = (p: TProps) => <LucideIcon {...p} name='zap' />;
 export const ChartsIcon = (p: TProps) => <LucideIcon {...p} name='chart-line' />;
 export const TradingViewIcon = (p: TProps) => <LucideIcon {...p} name='candlestick-chart' />;

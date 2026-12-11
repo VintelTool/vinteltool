@@ -16,10 +16,11 @@ import {
     ChartsIcon,
     DashboardIcon,
     FreeBotsIcon,
+    MarketPilotIcon,
     TradingViewIcon,
     TutorialsIcon,
 } from '@/components/icons/vintel-tool-icons';
-import { DBOT_TABS, TAB_IDS } from '@/constants/bot-contents';
+import { DBOT_TABS, TAB_HASHES, TAB_IDS } from '@/constants/bot-contents';
 import { api_base, updateWorkspaceName } from '@/external/bot-skeleton';
 import { CONNECTION_STATUS } from '@/external/bot-skeleton/services/api/observables/connection-status-stream';
 import { isDbotRTL } from '@/external/bot-skeleton/utils/workspace';
@@ -48,6 +49,7 @@ import FreeBots from '../free-bots';
 import './main.scss';
 
 const ChartWrapper = lazy(() => import('../chart/chart-wrapper'));
+const MarketPilot = lazy(() => import('../market-pilot'));
 const Tutorial = lazy(() => import('../tutorials'));
 
 const AppWrapper = observer(() => {
@@ -80,7 +82,7 @@ const AppWrapper = observer(() => {
     const { clear } = summary_card;
     const { DASHBOARD, BOT_BUILDER } = DBOT_TABS;
     const init_render = React.useRef(true);
-    const hash = ['dashboard', 'bot_builder', 'free_bots', 'trading_view', 'chart', 'tutorial'];
+    const hash: readonly string[] = TAB_HASHES;
     const { isDesktop } = useDevice();
     const location = useLocation();
     const navigate = useNavigate();
@@ -128,7 +130,8 @@ const AppWrapper = observer(() => {
     const GetHashedValue = (tab: number) => {
         tab_value = location.hash?.split('#')[1];
         if (!tab_value) return is_preview_mode ? BOT_BUILDER : tab;
-        return Number(hash.indexOf(String(tab_value)));
+        const hashed_tab = hash.indexOf(String(tab_value));
+        return hashed_tab >= 0 ? hashed_tab : tab;
     };
     const active_hash_tab = GetHashedValue(active_tab);
 
@@ -420,6 +423,25 @@ const AppWrapper = observer(() => {
                             >
                                 <div className={adaptive_tab_class}>
                                     <FreeBots />
+                                </div>
+                            </div>
+                            <div
+                                label={
+                                    <>
+                                        <MarketPilotIcon height='18px' width='18px' />
+                                        <Localize i18n_default_text='MarketPilot' />
+                                    </>
+                                }
+                                id='id-marketpilot'
+                            >
+                                <div className={adaptive_tab_class}>
+                                    <Suspense
+                                        fallback={
+                                            <ChunkLoader message={localize('Please wait, loading MarketPilot...')} />
+                                        }
+                                    >
+                                        <MarketPilot />
+                                    </Suspense>
                                 </div>
                             </div>
                             <div

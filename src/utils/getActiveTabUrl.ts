@@ -1,8 +1,8 @@
+import { TAB_HASHES } from '@/constants/bot-contents';
+
 export const getActiveTabUrl = () => {
     const current_tab_number = localStorage.getItem('active_tab');
-    const TAB_NAMES = ['dashboard', 'bot_builder', 'chart', 'tutorial'] as const;
-    const getTabName = (index: number) => TAB_NAMES[index];
-    const current_tab_name = getTabName(Number(current_tab_number));
+    const current_tab_name = TAB_HASHES[Number(current_tab_number)] || TAB_HASHES[0];
 
     const current_url = window.location.href.split('#')[0];
     const active_tab_url = `${current_url}#${current_tab_name}`;
