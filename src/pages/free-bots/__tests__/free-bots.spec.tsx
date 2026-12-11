@@ -64,6 +64,24 @@ describe('FreeBots', () => {
         ]);
     });
 
+    it('bundles valid DBot XML with all required blocks for the supplied strategies', () => {
+        const required_block_types = [
+            'trade_definition',
+            'trade_definition_tradeoptions',
+            'before_purchase',
+            'purchase',
+            'after_purchase',
+        ];
+
+        FREE_BOTS.slice(0, 3).forEach(bot => {
+            const xml = new DOMParser().parseFromString(bot.xml, 'application/xml');
+            const block_types = Array.from(xml.getElementsByTagName('block'), block => block.getAttribute('type'));
+
+            expect(xml.getElementsByTagName('parsererror')).toHaveLength(0);
+            required_block_types.forEach(type => expect(block_types).toContain(type));
+        });
+    });
+
     it('does not show the Hot Digit Bot', () => {
         render(<FreeBots />);
 

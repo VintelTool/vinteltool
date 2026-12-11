@@ -14,7 +14,6 @@ import { Localize, localize } from '@deriv-com/translations';
 import { useDevice } from '@deriv-com/ui';
 /* [AI] - Analytics event tracking removed - see migrate-docs/MONITORING_PACKAGES.md for re-implementation guide */
 /* [/AI] */
-import DashboardBotList from './bot-list/dashboard-bot-list';
 
 type TCardProps = {
     is_mobile: boolean;
@@ -28,7 +27,7 @@ type TCardArray = {
 };
 
 const Cards = observer(({ is_mobile }: TCardProps) => {
-    const { dashboard, load_modal, quick_strategy, google_drive, client } = useStore();
+    const { dashboard, load_modal, quick_strategy, google_drive } = useStore();
     const { toggleLoadModal, setActiveTabIndex } = load_modal;
     const { is_google_drive_configured } = google_drive;
     const { isDesktop } = useDevice();
@@ -51,7 +50,7 @@ const Cards = observer(({ is_mobile }: TCardProps) => {
     const actions: TCardArray[] = [
         {
             id: 'my-computer',
-            icon: <LucideIcon name='upload' height='38px' width='38px' />,
+            icon: <LucideIcon name='upload' height='22px' width='22px' />,
             content: <Localize i18n_default_text='My computer' />,
             callback: () => {
                 openFileLoader();
@@ -61,7 +60,7 @@ const Cards = observer(({ is_mobile }: TCardProps) => {
         },
         {
             id: 'google-drive',
-            icon: <LucideIcon name='cloud-upload' height='38px' width='38px' />,
+            icon: <LucideIcon name='cloud-upload' height='22px' width='22px' />,
             content: <Localize i18n_default_text='Google Drive' />,
             callback: () => {
                 openGoogleDriveDialog();
@@ -71,7 +70,7 @@ const Cards = observer(({ is_mobile }: TCardProps) => {
         },
         {
             id: 'bot-builder',
-            icon: <LucideIcon name='workflow' height='38px' width='38px' />,
+            icon: <LucideIcon name='workflow' height='22px' width='22px' />,
             content: <Localize i18n_default_text='Bot Builder' />,
             callback: () => {
                 setActiveTab(DBOT_TABS.BOT_BUILDER);
@@ -81,7 +80,7 @@ const Cards = observer(({ is_mobile }: TCardProps) => {
         },
         {
             id: 'quick-strategy',
-            icon: <LucideIcon name='sparkles' height='38px' width='38px' />,
+            icon: <LucideIcon name='sparkles' height='22px' width='22px' />,
             content: <Localize i18n_default_text='Quick strategy' />,
             callback: () => {
                 setActiveTab(DBOT_TABS.BOT_BUILDER);
@@ -119,12 +118,6 @@ const Cards = observer(({ is_mobile }: TCardProps) => {
                     </button>
                 ))}
             </div>
-            {client.is_logged_in && (
-                <div className='tab__dashboard__banner'>
-                    <strong>{localize('You are logged in.')}</strong>{' '}
-                    {localize('Your trading workspace is ready.')}
-                </div>
-            )}
             {!isDesktop ? (
                 <Dialog
                     title={dialog_options.title}
@@ -152,7 +145,6 @@ const Cards = observer(({ is_mobile }: TCardProps) => {
                     </div>
                 </MobileFullPageModal>
             )}
-            <DashboardBotList />
         </div>
     );
 });

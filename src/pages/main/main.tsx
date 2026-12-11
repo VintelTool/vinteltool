@@ -392,7 +392,7 @@ const AppWrapper = observer(() => {
                             <div
                                 label={
                                     <>
-                                        <DashboardIcon height='24px' width='24px' />
+                                        <DashboardIcon height='18px' width='18px' />
                                         <Localize i18n_default_text='Dashboard' />
                                     </>
                                 }
@@ -403,7 +403,7 @@ const AppWrapper = observer(() => {
                             <div
                                 label={
                                     <>
-                                        <BotBuilderIcon height='24px' width='24px' />
+                                        <BotBuilderIcon height='18px' width='18px' />
                                         <Localize i18n_default_text='Bot Builder' />
                                     </>
                                 }
@@ -412,7 +412,7 @@ const AppWrapper = observer(() => {
                             <div
                                 label={
                                     <>
-                                        <FreeBotsIcon height='24px' width='24px' />
+                                        <FreeBotsIcon height='18px' width='18px' />
                                         <Localize i18n_default_text='Free Bots' />
                                     </>
                                 }
@@ -425,7 +425,7 @@ const AppWrapper = observer(() => {
                             <div
                                 label={
                                     <>
-                                        <TradingViewIcon height='24px' width='24px' />
+                                        <TradingViewIcon height='18px' width='18px' />
                                         <Localize i18n_default_text='Trading View' />
                                     </>
                                 }
@@ -438,7 +438,7 @@ const AppWrapper = observer(() => {
                             <div
                                 label={
                                     <>
-                                        <ChartsIcon height='24px' width='24px' />
+                                        <ChartsIcon height='18px' width='18px' />
                                         <Localize i18n_default_text='Charts' />
                                     </>
                                 }
@@ -453,7 +453,7 @@ const AppWrapper = observer(() => {
                             <div
                                 label={
                                     <>
-                                        <TutorialsIcon height='24px' width='24px' />
+                                        <TutorialsIcon height='18px' width='18px' />
                                         <Localize i18n_default_text='Tutorials' />
                                     </>
                                 }

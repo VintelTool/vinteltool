@@ -3,17 +3,12 @@
     --vt-surface-shadow: 0 1.2rem 3.6rem rgb(0 24 64 / 12%);
 }
 
-.app-header {
-    border-bottom: 1px solid var(--vt-glass-border);
-    background: rgb(255 255 255 / 86%);
-    box-shadow: 0 0.8rem 3rem rgb(0 24 64 / 8%);
-    -webkit-backdrop-filter: blur(1.8rem) saturate(145%);
-    backdrop-filter: blur(1.8rem) saturate(145%);
-}
-
-.theme--dark .app-header {
-    background: rgb(0 24 64 / 88%);
-    box-shadow: 0 0.8rem 3rem rgb(0 0 0 / 22%);
+#root :not(#blocklyDiv):not(#blocklyDiv *):not(.blocklySvg):not(.blocklySvg *),
+#modal_root :not(#blocklyDiv):not(#blocklyDiv *):not(.blocklySvg):not(.blocklySvg *),
+#popup_root :not(#blocklyDiv):not(#blocklyDiv *):not(.blocklySvg):not(.blocklySvg *),
+.vt-loader,
+.vt-loader * {
+    font-size: 1.4rem !important;
 }
 
 .bot-dashboard {
@@ -36,7 +31,7 @@
         var(--general-section-1);
 }
 
-.bot-dashboard .tab__dashboard__table__images,
+.bot-dashboard .tab__dashboard__table__block,
 .bot-dashboard .free-bots__card,
 .bot-dashboard .quick-strategy__wrapper {
     border-color: var(--vt-glass-border);
@@ -53,7 +48,7 @@
     );
 }
 
-.bot-dashboard .tab__dashboard__table__images:hover {
+.bot-dashboard .tab__dashboard__table__block:hover {
     border-color: color-mix(in srgb, var(--brand-tertiary) 48%, transparent);
     box-shadow: 0 0.9rem 2rem color-mix(in srgb, var(--brand-secondary) 16%, transparent);
 }
@@ -71,20 +66,20 @@
     box-shadow: 0 1.6rem 4.4rem color-mix(in srgb, var(--brand-secondary) 14%, transparent);
 }
 
-.dc-btn.dc-btn--primary,
-.deriv-button__variant--contained.deriv-button__color--primary {
+.main .dc-btn.dc-btn--primary,
+.main .deriv-button__variant--contained.deriv-button__color--primary {
     background: linear-gradient(135deg, #3b82f6 0%, #05163f 50%, #3b82f6 100%) !important;
     border-color: transparent !important;
 }
 
-.dc-btn.dc-btn--secondary {
+.main .dc-btn.dc-btn--secondary {
     background: linear-gradient(135deg, #1f3bb3 0%, #0b1650 55%, #1e3a8a 100%) !important;
     border: 2px solid #9ca3af !important;
 }
 
-.dc-btn.dc-btn--primary *,
-.dc-btn.dc-btn--secondary *,
-.deriv-button__variant--contained.deriv-button__color--primary * {
+.main .dc-btn.dc-btn--primary *,
+.main .dc-btn.dc-btn--secondary *,
+.main .deriv-button__variant--contained.deriv-button__color--primary * {
     color: #fff !important;
 }
 
