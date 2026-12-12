@@ -26,6 +26,7 @@ const MarketPilot = () => {
     const [status, setStatus] = useState('Choose a strategy to begin.');
     const [feed_count, setFeedCount] = useState(0);
     const [feed_warning, setFeedWarning] = useState('');
+    const [limit_notice, setLimitNotice] = useState('');
     const [stats, setStats] = useState<TStats>(INITIAL_STATS);
     const [stake, setStake] = useState('1');
     const [take_profit, setTakeProfit] = useState('10');
@@ -110,6 +111,7 @@ const MarketPilot = () => {
         setStats(INITIAL_STATS);
         setFeedCount(0);
         setFeedWarning('');
+        setLimitNotice('');
         setIsBusy(true);
         setStatus('Connecting to your authenticated Deriv account...');
 
@@ -149,7 +151,11 @@ const MarketPilot = () => {
                         if (mounted.current) setIsRunning(running);
                     },
                     onStatus: message => {
-                        if (mounted.current) setStatus(message);
+                        if (!mounted.current) return;
+                        setStatus(message);
+                        if (message.startsWith('🎉 Congratulations') || message.startsWith('⚠️ Stop loss')) {
+                            setLimitNotice(message);
+                        }
                     },
                     onTrade: profit => {
                         if (!mounted.current) return;
@@ -321,6 +327,10 @@ const MarketPilot = () => {
                     </div>
 
                     <div className='market-pilot__column'>
+                        <article className='market-pilot__card market-pilot__brand-card' aria-live='polite'>
+                            <strong>Vinteltool</strong>
+                            {limit_notice && <p>{limit_notice}</p>}
+                        </article>
                         <article className='market-pilot__card market-pilot__profit'>
                             <span>Net Profit</span>
                             <strong className={stats.net > 0 ? 'is-positive' : stats.net < 0 ? 'is-negative' : ''}>
