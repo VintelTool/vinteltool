@@ -1,9 +1,9 @@
 @use 'components/shared/styles/mixins' as *;
 
 :root {
-    --button-primary-default: var(--brand-primary, #102a71);
+    --button-primary-default: #0e2674;
     --text-colored-background: var(--brand-white, #ffffff);
-    --button-primary-hover: var(--brand-secondary, #001840);
+    --button-primary-hover: #13307f;
     --button-secondary-default: var(--brand-primary, #102a71);
     --button-secondary-hover: var(--brand-secondary, #001840);
 }
