@@ -21,3 +21,25 @@ body {
         }
     }
 }
+
+/* Vintel Tool: consistent navy-to-royal-blue styling across action buttons */
+.dc-btn:not(.dc-btn--transparent):not(.dc-btn--plus),
+.deriv-button__variant--contained {
+    background: linear-gradient(135deg, #3b82f6 0%, #05163f 50%, #3b82f6 100%) !important;
+    border-color: transparent !important;
+    color: #ffffff !important;
+}
+
+.dc-btn:not(.dc-btn--transparent):not(.dc-btn--plus) *,
+.deriv-button__variant--contained * {
+    color: #ffffff !important;
+}
+
+.dc-btn--secondary {
+    border: 2px solid #9ca3af !important;
+}
+
+.dc-btn:not(.dc-btn--transparent):not(.dc-btn--plus):hover:not([disabled]),
+.deriv-button__variant--contained:hover:not([disabled]) {
+    background: linear-gradient(135deg, #1f3bb3 0%, #05163f 50%, #1e3a8a 100%) !important;
+}
