@@ -144,9 +144,17 @@
         flex-direction: column;
 
         &-button {
-            width: 318px;
-            height: 32px !important;
-            margin: 12px 24px;
+            box-sizing: border-box;
+            width: calc(100% - 3.2rem);
+            height: 3.2rem !important;
+            margin: 0.8rem 1.6rem 1.2rem;
+        }
+
+        @include desktop-screen {
+            position: relative;
+            z-index: 1;
+            flex: 0 0 auto;
+            padding-top: 0.4rem;
         }
     }
 
