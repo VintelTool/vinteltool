@@ -190,19 +190,6 @@ const MarketPilot = () => {
 
     return (
         <main className='market-pilot' aria-label='MarketPilot automated trading'>
-            <header className='market-pilot__header'>
-                <span className='market-pilot__logo' aria-hidden='true'>
-                    <LucideIcon name='activity' height='26px' width='26px' />
-                </span>
-                <div>
-                    <h1>MarketPilot</h1>
-                    <p>Market scanning and strategy execution</p>
-                </div>
-                <span className={`market-pilot__account ${is_demo_account ? 'market-pilot__account--demo' : ''}`}>
-                    {is_authenticated ? (is_demo_account ? 'DEMO ACCOUNT' : 'REAL ACCOUNT') : 'NOT CONNECTED'}
-                </span>
-            </header>
-
             {!is_authenticated && (
                 <p className='market-pilot__notice' role='status'>
                     Log in to the Deriv account in the app to enable live market data and trading.
@@ -228,7 +215,19 @@ const MarketPilot = () => {
                     ))}
                 </section>
             ) : (
-                <section className='market-pilot__workspace'>
+                <>
+                    <div className='market-pilot__top-actions'>
+                        <button
+                            className='market-pilot__change'
+                            disabled={is_busy}
+                            onClick={() => setStrategy(null)}
+                            type='button'
+                        >
+                            <LucideIcon name='arrow-left' height='18px' width='18px' />
+                            Change strategy
+                        </button>
+                    </div>
+                    <section className='market-pilot__workspace'>
                     <div className='market-pilot__column'>
                         <article className='market-pilot__card'>
                             <div className='market-pilot__section-title'>
@@ -319,14 +318,6 @@ const MarketPilot = () => {
                             {is_running ? 'Stop MarketPilot' : is_busy ? 'Cancel startup' : 'Start MarketPilot'}
                         </button>
 
-                        <button
-                            className='market-pilot__change'
-                            disabled={is_busy}
-                            onClick={() => setStrategy(null)}
-                            type='button'
-                        >
-                            Change strategy
-                        </button>
                     </div>
 
                     <div className='market-pilot__column'>
@@ -364,7 +355,8 @@ const MarketPilot = () => {
                             </span>
                         </article>
                     </div>
-                </section>
+                    </section>
+                </>
             )}
 
             {!strategy && (
