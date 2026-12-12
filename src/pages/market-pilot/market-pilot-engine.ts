@@ -62,11 +62,27 @@ type TStartOptions = {
 
 const errorMessage = (error: unknown) => {
     if (error instanceof Error) return error.message;
-    if (error && typeof error === 'object' && 'message' in error && typeof error.message === 'string') {
-        return error.message;
+    if (error && typeof error === 'object') {
+        const nested = (error as { error?: TApiError }).error;
+        const text = nested?.message || nested?.code || (error as TApiError).message || (error as TApiError).code;
+        if (typeof text === 'string' && text) return text;
+        try {
+            return JSON.stringify(error);
+        } catch {
+            return 'Unknown Deriv error';
+        }
     }
     return String(error);
 };
+const errorCode = (error: unknown) =>
+    ((error as { error?: TApiError })?.error?.code ?? (error as TApiError | undefined)?.code) as string | undefined;
+class MarketPilotApiError extends Error {
+    code?: string;
+    constructor(message: string, code?: string) {
+        super(message);
+        this.code = code;
+    }
+}
 const wait = (milliseconds: number) => new Promise(resolve => setTimeout(resolve, milliseconds));
 
 export default class MarketPilotEngine {
@@ -76,6 +92,8 @@ export default class MarketPilotEngine {
     private feeds = new Map<string, TMarketPilotFeed>();
     private feed_names = new Map<string, string>();
     private feed_subscription_symbols = new Map<string, string>();
+    private polled_symbols = new Set<string>();
+    private pip_size_by_symbol = new Map<string, number>();
     private contract_subscription_ids = new Set<string>();
     private message_subscription: { unsubscribe: () => void } | null = null;
     private pending_contracts = new Map<number, TPendingContract>();
@@ -89,6 +107,8 @@ export default class MarketPilotEngine {
         this.feeds.clear();
         this.feed_names.clear();
         this.feed_subscription_symbols.clear();
+        this.polled_symbols.clear();
+        this.pip_size_by_symbol.clear();
         this.contract_subscription_ids.clear();
         this.pending_contracts.clear();
 
@@ -110,11 +130,13 @@ export default class MarketPilotEngine {
                 this.assertConnection();
                 callbacks.onStatus('Scanning supported volatility markets for a setup...');
 
+                await this.refreshPolledFeeds();
                 let symbol = recovery_focus;
                 while (this.is_running && !symbol) {
                     symbol = pickBestMarket(this.feeds, options.strategy);
                     if (!symbol) {
                         await wait(1000);
+                        await this.refreshPolledFeeds();
                     }
                 }
                 if (!this.is_running || !symbol) break;
@@ -124,6 +146,7 @@ export default class MarketPilotEngine {
                     callbacks.onStatus(`Recovery mode is focused on ${this.feed_names.get(symbol) ?? symbol}.`);
                 }
 
+                if (recovery_focus) await this.refreshPolledFeeds();
                 const feed = this.feeds.get(symbol);
                 if (!feed) throw new Error(`Market data for ${symbol} is no longer available.`);
                 const contract = this.getContract(options.strategy, feed, is_recovery, recovery_state);
@@ -186,9 +209,19 @@ export default class MarketPilotEngine {
 
     private async request(payload: Record<string, unknown>): Promise<TApiResponse> {
         this.assertConnection();
-        const response = (await this.api?.send(payload)) as TApiResponse | undefined;
+        let response: TApiResponse | undefined;
+        try {
+            response = (await this.api?.send(payload)) as TApiResponse | undefined;
+        } catch (error) {
+            throw new MarketPilotApiError(errorMessage(error), errorCode(error));
+        }
         if (!response) throw new Error('Deriv returned an empty response.');
-        if (response.error) throw new Error(response.error.message || response.error.code || 'Deriv request failed.');
+        if (response.error) {
+            throw new MarketPilotApiError(
+                response.error.message || response.error.code || 'Deriv request failed.',
+                response.error.code
+            );
+        }
         return response;
     }
 
@@ -203,44 +236,48 @@ export default class MarketPilotEngine {
         }
 
         const pip_sizes = api_base.pip_sizes as Record<string, number>;
-        const results = await Promise.allSettled(
-            available_markets.map(async market => {
-                const symbol_info = active_symbols.find(
-                    item => (item.underlying_symbol || item.symbol) === market.symbol
-                );
-                const raw_pip_size = Number(symbol_info?.pip_size ?? symbol_info?.pip);
-                const raw_pip_exponent = Number(raw_pip_size.toExponential().split('e')[1]);
-                const pip_size =
-                    pip_sizes[market.symbol] ??
-                    (Number.isFinite(raw_pip_exponent) && raw_pip_size > 0
-                        ? Math.abs(raw_pip_exponent)
-                        : undefined);
-                if (typeof pip_size !== 'number' || !Number.isInteger(pip_size) || pip_size < 0) {
-                    throw new Error(`Deriv has no pip-size metadata for ${market.symbol}.`);
-                }
-                const response = await this.request({
-                    ticks_history: market.symbol,
-                    count: 100,
-                    end: 'latest',
-                    style: 'ticks',
-                    subscribe: 1,
-                });
-                const prices = response.history?.prices?.map(Number).filter(Number.isFinite) ?? [];
-                const subscription_id = response.subscription?.id;
-                if (subscription_id !== undefined) {
-                    this.feed_subscription_symbols.set(String(subscription_id), market.symbol);
-                }
-                if (prices.length < 50 || subscription_id === undefined) {
-                    throw new Error(`Deriv did not return usable live history for ${market.symbol}.`);
-                }
+        const loadMarket = async (market: (typeof MARKETS)[number]) => {
+            const symbol_info = active_symbols.find(item => (item.underlying_symbol || item.symbol) === market.symbol);
+            const raw_pip_size = Number(symbol_info?.pip_size ?? symbol_info?.pip);
+            const raw_pip_exponent = Number(raw_pip_size.toExponential().split('e')[1]);
+            const pip_size =
+                pip_sizes[market.symbol] ??
+                (Number.isFinite(raw_pip_exponent) && raw_pip_size > 0 ? Math.abs(raw_pip_exponent) : undefined);
+            if (typeof pip_size !== 'number' || !Number.isInteger(pip_size) || pip_size < 0) {
+                throw new Error(`Deriv has no pip-size metadata for ${market.symbol}.`);
+            }
+            const history_request = { ticks_history: market.symbol, count: 100, end: 'latest', style: 'ticks' };
+            let response: TApiResponse;
+            let is_polled = false;
+            try {
+                response = await this.request({ ...history_request, subscribe: 1 });
+            } catch (error) {
+                // The app (chart / Bot Builder) may already stream this market on the shared connection.
+                // Deriv refuses a second subscription, so read it by polling instead of failing.
+                if (errorCode(error) !== 'AlreadySubscribed') throw error;
+                response = await this.request(history_request);
+                is_polled = true;
+            }
+            const prices = response.history?.prices?.map(Number).filter(Number.isFinite) ?? [];
+            const subscription_id = response.subscription?.id;
+            if (subscription_id !== undefined) {
+                this.feed_subscription_symbols.set(String(subscription_id), market.symbol);
+            }
+            if (prices.length < 50 || (!is_polled && subscription_id === undefined)) {
+                throw new Error(`Deriv did not return usable live history for ${market.symbol}.`);
+            }
+            if (is_polled) this.polled_symbols.add(market.symbol);
+            this.pip_size_by_symbol.set(market.symbol, pip_size);
+            this.feeds.set(market.symbol, { digits: getDigitsFromPrices(prices, pip_size), prices });
+            this.feed_names.set(market.symbol, market.name);
+        };
 
-                this.feeds.set(market.symbol, {
-                    digits: getDigitsFromPrices(prices, pip_size),
-                    prices,
-                });
-                this.feed_names.set(market.symbol, market.name);
-            })
-        );
+        const results: PromiseSettledResult<void>[] = [];
+        for (let i = 0; i < available_markets.length; i += 4) {
+            // small batches stay under Deriv's request rate limit
+            results.push(...(await Promise.allSettled(available_markets.slice(i, i + 4).map(loadMarket))));
+            if (i + 4 < available_markets.length) await wait(250);
+        }
 
         const failures = results.flatMap((result, index) =>
             result.status === 'rejected'
@@ -250,6 +287,27 @@ export default class MarketPilotEngine {
         this.callbacks?.onFeedsReady(this.feeds.size, available_markets.length, failures);
         if (!this.feeds.size) {
             throw new Error(failures[0] || 'Deriv did not provide any supported live market feeds.');
+        }
+    }
+
+    private async refreshPolledFeeds() {
+        for (const symbol of this.polled_symbols) {
+            const pip_size = this.pip_size_by_symbol.get(symbol);
+            if (pip_size === undefined) continue;
+            try {
+                const response = await this.request({
+                    ticks_history: symbol,
+                    count: 100,
+                    end: 'latest',
+                    style: 'ticks',
+                });
+                const prices = response.history?.prices?.map(Number).filter(Number.isFinite) ?? [];
+                if (prices.length >= 50) {
+                    this.feeds.set(symbol, { digits: getDigitsFromPrices(prices, pip_size), prices });
+                }
+            } catch {
+                /* keep the previous data; the next scan retries */
+            }
         }
     }
 
@@ -443,6 +501,7 @@ export default class MarketPilotEngine {
             this.finishContract(contract_id, pending, new Error('MarketPilot stopped before contract settlement.'));
         });
         this.feed_subscription_symbols.clear();
+        this.polled_symbols.clear();
         this.contract_subscription_ids.clear();
 
         await Promise.allSettled(subscription_ids.map(subscription_id => this.forgetSubscription(subscription_id)));
