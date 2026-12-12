@@ -189,8 +189,12 @@
         gap: 0.8rem;
         border: 0;
         border-radius: 0.8rem;
-        background: #0e2674;
+        background: var(--status-success);
         color: #fff;
+
+        &--stop {
+            background: var(--status-danger);
+        }
         font-weight: 700;
         cursor: pointer;
 
@@ -208,10 +212,10 @@
         justify-content: center;
         gap: 0.7rem;
         padding: 0 1.2rem;
-        border: 0;
+        border: 1px solid var(--mp-line);
         border-radius: 0.8rem;
-        background: #0e2674;
-        color: #fff;
+        background: var(--mp-surface);
+        color: var(--mp-text);
         font-weight: 700;
 
         &:disabled {
