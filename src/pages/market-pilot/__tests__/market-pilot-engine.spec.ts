@@ -76,6 +76,31 @@ describe('MarketPilotEngine', () => {
         expect(sent.find(r => r.proposal)).not.toHaveProperty('symbol');
     });
 
+    it('blocks the next stake when it would exceed the remaining stop-loss budget', async () => {
+        const { api, sent } = makeApi(request => {
+            if (request.ticks_history) return Promise.resolve({ ...history(request.ticks_history), subscription: { id: `l${++sub_id}` } });
+            if (request.proposal) return Promise.resolve({ proposal: { id: 'loss-proposal', ask_price: 1 } });
+            if (request.buy) return Promise.resolve({ buy: { contract_id: 901, transaction_id: 902 } });
+            if (request.proposal_open_contract) {
+                return Promise.resolve({
+                    subscription: { id: 'loss-contract' },
+                    proposal_open_contract: { contract_id: 901, is_sold: 1, profit: -1, transaction_ids: {} },
+                });
+            }
+            return Promise.resolve({});
+        });
+        mockApiBase.api = api;
+        const cb = callbacks();
+
+        await new MarketPilotEngine().start({ ...options, stop_loss: 1.5 }, cb);
+
+        expect(sent.filter(request => request.proposal)).toHaveLength(1);
+        expect(sent.filter(request => request.buy)).toHaveLength(1);
+        expect(cb.onStatus).toHaveBeenCalledWith(
+            expect.stringContaining('would exceed the remaining loss limit of 0.50 USD')
+        );
+    });
+
     it('buys and settles a contract through the shared connection', async () => {
         const { api, sent } = makeApi(request => {
             if (request.ticks_history) return Promise.resolve({ ...history(request.ticks_history), subscription: { id: `t${++sub_id}` } });
@@ -96,6 +121,7 @@ describe('MarketPilotEngine', () => {
 
         expect(sent.find(r => r.buy)).toEqual({ buy: 'p1', price: 1 });
         expect(cb.onTrade).toHaveBeenCalledWith(0.5);
+        expect(cb.onStatus).toHaveBeenCalledWith('🎉 Congratulations 🥳 Take profit of 0.50 USD hit.');
         expect(cb.onContract).toHaveBeenCalledWith(expect.objectContaining({ contract_id: 555, transaction_ids: { buy: 777 } }));
         expect(cb.onRunningChange).toHaveBeenLastCalledWith(false);
         const forgotten = sent.filter(r => r.forget).map(r => r.forget);
