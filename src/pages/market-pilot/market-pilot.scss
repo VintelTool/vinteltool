@@ -15,50 +15,6 @@
     color: var(--mp-text);
     overflow-y: auto;
 
-    &__header {
-        display: flex;
-        align-items: center;
-        gap: 1.2rem;
-        margin-bottom: 1.6rem;
-
-        h1 {
-            margin: 0;
-            font-weight: 700;
-        }
-
-        p {
-            margin: 0.4rem 0 0;
-            color: var(--mp-muted);
-        }
-    }
-
-    &__logo {
-        display: grid;
-        width: 4.8rem;
-        height: 4.8rem;
-        flex: none;
-        place-items: center;
-        border: 1px solid var(--mp-line);
-        border-radius: 1.2rem;
-        color: var(--mp-accent);
-        background: var(--mp-surface);
-    }
-
-    &__account {
-        margin-inline-start: auto;
-        padding: 0.6rem 0.8rem;
-        border: 1px solid var(--status-success);
-        border-radius: 0.6rem;
-        color: var(--status-success);
-        font-weight: 700;
-        white-space: nowrap;
-
-        &--demo {
-            border-color: var(--status-info);
-            color: var(--status-info);
-        }
-    }
-
     &__notice,
     &__status {
         margin: 0 0 1.2rem;
@@ -123,6 +79,12 @@
         font-size: 1.2rem;
         font-weight: 700;
         letter-spacing: 0.1rem;
+    }
+
+    &__top-actions {
+        display: flex;
+        justify-content: flex-end;
+        margin-bottom: 1.2rem;
     }
 
     &__workspace {
@@ -227,14 +189,11 @@
         gap: 0.8rem;
         border: 0;
         border-radius: 0.8rem;
-        background: var(--status-success);
+        background: #0e2674;
         color: #fff;
         font-weight: 700;
         cursor: pointer;
 
-        &--stop {
-            background: var(--status-danger);
-        }
 
         &:disabled {
             cursor: not-allowed;
@@ -243,11 +202,17 @@
     }
 
     &__change {
+        display: inline-flex;
         min-height: 3.8rem;
-        border: 1px solid var(--mp-line);
+        align-items: center;
+        justify-content: center;
+        gap: 0.7rem;
+        padding: 0 1.2rem;
+        border: 0;
         border-radius: 0.8rem;
-        background: var(--mp-surface);
-        color: var(--mp-text);
+        background: #0e2674;
+        color: #fff;
+        font-weight: 700;
 
         &:disabled {
             cursor: not-allowed;
@@ -330,11 +295,6 @@
     @media (max-width: 420px) {
         &__header {
             gap: 0.8rem;
-        }
-
-        &__account {
-            padding: 0.4rem;
-            font-size: 1.1rem;
         }
 
         &__fields {
