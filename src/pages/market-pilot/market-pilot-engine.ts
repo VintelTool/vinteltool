@@ -199,7 +199,7 @@ export default class MarketPilotEngine {
         if (!api_base.is_authorized || !this.api || !api_base.api) {
             throw new Error('Log in to Deriv to use MarketPilot.');
         }
-        if (api_base.api !== this.api || api_base.account_info.loginid !== this.account_id) {
+        if (api_base.api !== this.api || (api_base.account_info as { loginid?: string }).loginid !== this.account_id) {
             throw new Error('The active Deriv account changed. Start MarketPilot again.');
         }
         if (this.api.connection.readyState !== WebSocket.OPEN) {
@@ -226,7 +226,7 @@ export default class MarketPilotEngine {
     }
 
     private async subscribeFeeds() {
-        const active_symbols = api_base.active_symbols as Array<{ symbol?: string; underlying_symbol?: string }>;
+        const active_symbols = api_base.active_symbols as Array<{ symbol?: string; underlying_symbol?: string; pip_size?: number; pip?: number }>;
         const active_symbol_codes = new Set(
             active_symbols.map(item => item.underlying_symbol || item.symbol).filter((symbol): symbol is string => !!symbol)
         );
@@ -361,7 +361,7 @@ export default class MarketPilotEngine {
             currency,
             duration: contract.duration ?? 1,
             duration_unit: 't',
-            symbol,
+            underlying_symbol: symbol, // Deriv's current API field; matches the app's trade engine
         };
         if (contract.barrier !== undefined) proposal_request.barrier = String(contract.barrier);
 
