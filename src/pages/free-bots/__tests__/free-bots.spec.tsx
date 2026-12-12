@@ -52,16 +52,12 @@ describe('FreeBots', () => {
         expect(loadPendingFreeBot).toHaveBeenCalledTimes(1);
     });
 
-    it('shows the supplied Vintel bots first in the requested order', () => {
+    it('does not show the three invalid Vintel recovery bots', () => {
         render(<FreeBots />);
 
-        const names = screen.getAllByRole('heading').map(heading => heading.textContent);
-
-        expect(names.slice(0, 3)).toEqual([
-            'Vintel Ov1-Even recovery',
-            'Vintel Ov 1 Recovery Even - Recovery',
-            'Vintel Ov 1 Recovery Even',
-        ]);
+        expect(screen.queryByText('Vintel Ov1-Even recovery')).not.toBeInTheDocument();
+        expect(screen.queryByText('Vintel Ov 1 Recovery Even - Recovery')).not.toBeInTheDocument();
+        expect(screen.queryByText('Vintel Ov 1 Recovery Even')).not.toBeInTheDocument();
     });
 
     it('bundles valid DBot XML with all required blocks for the supplied strategies', () => {
