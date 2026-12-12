@@ -156,6 +156,16 @@ export default class MarketPilotEngine {
                     throw new Error(`The next stake exceeds the available ${options.currency} balance.`);
                 }
 
+                // Never place a trade whose full stake could push the session loss beyond its stop-loss.
+                const remaining_loss_budget = options.stop_loss + net_profit;
+                if (current_stake > remaining_loss_budget) {
+                    callbacks.onStatus(
+                        `Stop-loss protection: next stake of ${current_stake.toFixed(2)} ${options.currency} would exceed the remaining loss limit of ${Math.max(0, remaining_loss_budget).toFixed(2)} ${options.currency}. No further trade was placed.`
+                    );
+                    this.is_running = false;
+                    break;
+                }
+
                 callbacks.onStatus(`${contract.label} on ${this.feed_names.get(symbol) ?? symbol}: buying contract...`);
                 const result = await this.placeTrade(symbol, contract, current_stake, options.currency);
                 net_profit += result.profit;
@@ -172,10 +182,10 @@ export default class MarketPilotEngine {
                 }
 
                 if (net_profit >= options.take_profit) {
-                    callbacks.onStatus(`Take-profit limit reached (${net_profit.toFixed(2)} ${options.currency}).`);
+                    callbacks.onStatus(`🎉 Congratulations 🥳 Take profit of ${net_profit.toFixed(2)} ${options.currency} hit.`);
                     this.is_running = false;
                 } else if (net_profit <= -options.stop_loss) {
-                    callbacks.onStatus(`Stop-loss limit reached (${net_profit.toFixed(2)} ${options.currency}).`);
+                    callbacks.onStatus(`⚠️ Stop loss of ${Math.abs(net_profit).toFixed(2)} ${options.currency} hit.`);
                     this.is_running = false;
                 } else if (this.is_running) {
                     await wait(1200);
