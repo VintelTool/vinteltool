@@ -7,6 +7,8 @@ import over1Under8Xml from './bots/over-1-under-8.xml';
 import over2Under7Xml from './bots/over-2-under-7.xml';
 import over3Under6Xml from './bots/over-3-under-6.xml';
 import over4Under5Xml from './bots/over-4-under-5.xml';
+import vintelOv1Under4RecoveryXml from './bots/vintel-ov1-under4-recovery.xml';
+import vintelOv1Over4RecoveryXml from './bots/vintel-ov1-over4-recovery.xml';
 
 export type TFreeBot = {
     id: string;
@@ -16,8 +18,8 @@ export type TFreeBot = {
 };
 
 export const FREE_BOTS: TFreeBot[] = [
-    { id: 'ov1-under4-recovery-preview', name: 'Vintel Ov1-Under4 recovery', xml: '', previewOnly: true },
-    { id: 'ov1-even-recovery-preview', name: 'Vintel Ov1-Even recovery', xml: '', previewOnly: true },
+    { id: 'ov1-under4-recovery', name: 'Vintel Ov1-Under4 recovery', xml: vintelOv1Under4RecoveryXml },
+    { id: 'ov1-over4-recovery', name: 'Vintel Ov1-Over4 recovery', xml: vintelOv1Over4RecoveryXml },
     { id: 'digit-percent-bot', name: 'Digit Percent Bot', xml: digitPercentBotXml },
     { id: 'over-3-under-6', name: 'Over 3 Under 6', xml: over3Under6Xml },
     { id: 'even-bot', name: 'Even Bot', xml: evenBotXml },
