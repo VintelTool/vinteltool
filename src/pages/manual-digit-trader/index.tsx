@@ -243,7 +243,7 @@ const ManualDigitTrader = observer(() => {
             duration: duration_n,
             duration_unit: 't',
             proposal: 1,
-            symbol,
+            underlying_symbol: symbol,
         });
         return { ask: Number(res.proposal.ask_price), id: res.proposal.id, payout: Number(res.proposal.payout) };
     };
@@ -329,7 +329,7 @@ const ManualDigitTrader = observer(() => {
                 duration: dur,
                 duration_unit: 't',
                 proposal: 1,
-                symbol: cur.symbol,
+                underlying_symbol: cur.symbol,
             });
             const bought = await request({ buy: proposal.proposal.id, price: Number(proposal.proposal.ask_price) });
             trade.contract_id = bought.buy.contract_id;
