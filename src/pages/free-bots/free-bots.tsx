@@ -24,12 +24,17 @@ const FreeBots = observer(() => {
         <div className='free-bots'>
             <div className='free-bots__grid'>
                 {FREE_BOTS.map(bot => (
-                    <article className={`free-bots__card${bot.previewOnly ? ' free-bots__card--featured' : ''}`} key={bot.id}>
+                    <article
+                        className={`free-bots__card${bot.featured ? ' free-bots__card--featured' : ''}`}
+                        key={bot.id}
+                    >
                         <span className='free-bots__ribbon' aria-hidden='true'>
                             FREE
                         </span>
                         <div className='free-bots__card-top'>
-                            <span className='free-bots__tag'>{bot.previewOnly ? localize('NEW PREVIEW') : localize('Free')}</span>
+                            <span className={`free-bots__tag${bot.featured ? ' free-bots__tag--premium' : ''}`}>
+                                {bot.featured ? localize('PREMIUM') : localize('Free')}
+                            </span>
                         </div>
                         <Text
                             as='h2'
@@ -42,7 +47,7 @@ const FreeBots = observer(() => {
                             {bot.name}
                         </Text>
                         <Button
-                            className='free-bots__load-button'
+                            className={`free-bots__load-button${bot.featured ? ' free-bots__load-button--premium' : ''}`}
                             icon={<LucideIcon name='download' height='22px' width='22px' />}
                             onClick={() => loadFreeBot(bot)}
                             disabled={!!bot.previewOnly}

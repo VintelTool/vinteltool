@@ -15,11 +15,12 @@ export type TFreeBot = {
     name: string;
     xml: string;
     previewOnly?: boolean;
+    featured?: boolean;
 };
 
 export const FREE_BOTS: TFreeBot[] = [
-    { id: 'ov1-under4-recovery', name: 'Vintel Ov1-Under4 recovery', xml: vintelOv1Under4RecoveryXml },
-    { id: 'ov1-over4-recovery', name: 'Vintel Ov1-Over4 recovery', xml: vintelOv1Over4RecoveryXml },
+    { id: 'ov1-under4-recovery', name: 'Vintel Ov1-Under4 recovery', xml: vintelOv1Under4RecoveryXml, featured: true },
+    { id: 'ov1-over4-recovery', name: 'Vintel Ov1-Over4 recovery', xml: vintelOv1Over4RecoveryXml, featured: true },
     { id: 'digit-percent-bot', name: 'Digit Percent Bot', xml: digitPercentBotXml },
     { id: 'over-3-under-6', name: 'Over 3 Under 6', xml: over3Under6Xml },
     { id: 'even-bot', name: 'Even Bot', xml: evenBotXml },

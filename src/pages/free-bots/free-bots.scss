@@ -42,22 +42,27 @@
         box-shadow: 0 0.4rem 1.4rem rgb(30 50 90 / 7%);
         transition:
             transform 150ms ease,
-            box-shadow 150ms ease;
+            box-shadow 150ms ease,
+            border-color 150ms ease;
     }
 
     &__card--featured {
-        border: 2px solid #2563eb;
-        background: linear-gradient(145deg, #eff6ff 0%, #ffffff 72%);
-        box-shadow: 0 0.5rem 1.8rem rgb(37 99 235 / 20%);
+        border: 2px solid #d4a63c;
+        background: linear-gradient(145deg, #fff8e6 0%, #ffffff 72%);
+        box-shadow: 0 0.5rem 1.8rem rgb(190 143 38 / 22%);
     }
 
     &__card--featured .free-bots__tag {
-        color: #1746a2;
+        color: #956400;
     }
 
     &__card:hover {
         transform: translateY(-0.2rem);
         box-shadow: 0 0.8rem 2rem rgb(30 50 90 / 12%);
+    }
+
+    &__card--featured:hover {
+        box-shadow: 0 0.8rem 2rem rgb(190 143 38 / 30%);
     }
 
     &__ribbon {
@@ -87,6 +92,18 @@
         font-weight: 700;
         letter-spacing: 0.1rem;
         text-transform: uppercase;
+    }
+
+    &__tag--premium {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.35rem 0.7rem;
+        border: 1px solid #d4a63c;
+        border-radius: 999px;
+        background: linear-gradient(135deg, #fff1bd, #e5bd62);
+        color: #654300 !important;
+        box-shadow: 0 2px 8px rgb(190 143 38 / 20%);
     }
 
     &__name {
@@ -162,6 +179,17 @@
 
 .free-bots .free-bots__load-button.dc-btn--primary:not([disabled]):hover {
     background: #13307f !important;
+}
+
+.free-bots .free-bots__load-button--premium.dc-btn--primary {
+    border: 1px solid #b98a25 !important;
+    background: linear-gradient(135deg, #f7df9a 0%, #d5a63e 52%, #b98522 100%) !important;
+    color: #392500 !important;
+    box-shadow: 0 4px 12px rgb(180 130 30 / 25%);
+}
+
+.free-bots .free-bots__load-button--premium.dc-btn--primary:not([disabled]):hover {
+    background: linear-gradient(135deg, #ffeab0 0%, #e3b94f 52%, #c8952d 100%) !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
