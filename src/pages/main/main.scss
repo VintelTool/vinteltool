@@ -189,7 +189,7 @@
         width: 100%;
 
         &--drawer-open {
-            width: calc(100vw - 39.8rem);
+            width: calc(100vw - var(--run-panel-width, 36.6rem) - 3.2rem);
         }
 
         @include mobile-or-tablet-screen {

@@ -1,0 +1,701 @@
+@use 'components/shared/styles/mixins' as *;
+
+// Layout reacts to the width of the tab content (the Transactions drawer takes space on desktop),
+// so container queries are used instead of viewport media queries.
+.manual-digit-trader {
+    --mdt-card: var(--general-section-1);
+    --mdt-chip: var(--general-section-2);
+    --mdt-line: var(--border-normal);
+    --mdt-text: var(--text-general);
+    --mdt-muted: var(--text-less-prominent);
+    --mdt-track: color-mix(in srgb, var(--text-less-prominent) 30%, transparent);
+    --mdt-teal: #1fb5a5;
+    --mdt-green: #22a559;
+    --mdt-red: #e5384f;
+    --mdt-orange: #f0583a;
+    --mdt-blue: #3b82f6;
+
+    box-sizing: border-box;
+    container-name: mdt;
+    container-type: inline-size;
+    color: var(--mdt-text);
+    font-size: 1.4rem;
+    height: 100%;
+    margin: 0 auto;
+    max-width: 140rem;
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding: 1.6rem;
+    width: 100%;
+
+    *,
+    *::before,
+    *::after {
+        box-sizing: border-box;
+    }
+
+    button,
+    input,
+    select {
+        color: inherit;
+        font: inherit;
+    }
+
+    h3 {
+        align-items: center;
+        display: flex;
+        font-size: 1.6rem;
+        font-weight: 700;
+        gap: 0.8rem;
+        justify-content: space-between;
+        margin: 0 0 1.2rem;
+
+        small {
+            color: var(--mdt-muted);
+            font-size: 1.2rem;
+            font-weight: 400;
+            text-align: end;
+        }
+    }
+}
+
+.mdt {
+    &__card {
+        background: var(--mdt-card);
+        border: 1px solid var(--mdt-line);
+        border-radius: 1.2rem;
+        margin-bottom: 1.4rem;
+        padding: 1.4rem;
+    }
+
+    &__market-row {
+        align-items: center;
+        display: flex;
+        gap: 1.2rem;
+        margin-bottom: 1.4rem;
+        position: relative;
+    }
+
+    &__market {
+        flex: 1;
+        min-width: 0;
+        position: static;
+    }
+
+    &__market-button {
+        align-items: center;
+        cursor: pointer;
+        display: flex;
+        gap: 1.2rem;
+        margin: 0;
+        text-align: start;
+        width: 100%;
+
+        &:disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+    }
+
+    &__market-icon {
+        display: inline-flex;
+        flex: none;
+        position: relative;
+
+        i {
+            background: var(--mdt-red);
+            border-radius: 0.5rem;
+            color: #fff;
+            font-size: 1rem;
+            font-style: normal;
+            font-weight: 700;
+            left: 1.2rem;
+            line-height: 1;
+            padding: 0.3rem 0.4rem;
+            position: absolute;
+            top: -0.8rem;
+        }
+    }
+
+    &__market-text {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        gap: 0.3rem;
+        min-width: 0;
+
+        b {
+            font-size: 1.6rem;
+        }
+    }
+
+    &__price {
+        color: var(--mdt-muted);
+        font-size: 1.3rem;
+
+        em {
+            font-style: normal;
+
+            &.is-up {
+                color: var(--mdt-teal);
+            }
+
+            &.is-down {
+                color: var(--mdt-red);
+            }
+        }
+    }
+
+    &__chevron {
+        color: var(--mdt-muted);
+        fill: none;
+        flex: none;
+        height: 2.4rem;
+        stroke: currentcolor;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-width: 2.2;
+        transition: transform 0.2s;
+        width: 2.4rem;
+
+        &.is-open {
+            transform: rotate(180deg);
+        }
+    }
+
+    // Opens across the whole row and overlays the sections below it.
+    &__menu {
+        background: var(--mdt-card);
+        border: 1px solid var(--mdt-line);
+        border-radius: 1.2rem;
+        box-shadow: 0 1rem 3rem rgb(0 0 0 / 22%);
+        display: grid;
+        grid-template-columns: 1fr;
+        left: 0;
+        max-height: min(70vh, 56rem);
+        overflow-y: auto;
+        position: absolute;
+        right: 0;
+        top: calc(100% + 0.6rem);
+        z-index: 20;
+    }
+
+    &__menu-item {
+        background: transparent;
+        border: 0;
+        border-bottom: 1px solid var(--mdt-line);
+        cursor: pointer;
+        font-weight: 600;
+        padding: 1.3rem 1.6rem;
+        text-align: start;
+
+        &:hover {
+            background: var(--mdt-chip);
+        }
+
+        &.is-active {
+            color: var(--mdt-teal);
+        }
+    }
+
+    &__spark {
+        flex: none;
+        height: 4.4rem;
+        width: 11.6rem;
+    }
+
+    &__levels {
+        background: var(--mdt-card);
+        border: 1px solid var(--mdt-line);
+        border-radius: 1.2rem;
+        display: flex;
+        gap: 0.8rem;
+        margin-bottom: 1.4rem;
+        padding: 0.6rem;
+
+        button {
+            background: var(--mdt-chip);
+            border: 0;
+            border-radius: 0.8rem;
+            cursor: pointer;
+            flex: 1;
+            font-weight: 600;
+            padding: 1.1rem 0.4rem;
+
+            &.is-active {
+                background: var(--mdt-blue);
+                color: #fff;
+            }
+
+            &:disabled {
+                cursor: not-allowed;
+                opacity: 0.7;
+            }
+        }
+    }
+
+    &__grid {
+        display: block;
+    }
+
+    &__col {
+        min-width: 0;
+    }
+
+    &__strip {
+        align-items: center;
+        background: var(--mdt-chip);
+        border-radius: 0.8rem;
+        display: flex;
+        font-size: 1.6rem;
+        gap: 0.6rem;
+        justify-content: center;
+        margin-bottom: 1.2rem;
+        min-height: 4.4rem;
+        padding: 0.6rem;
+    }
+
+    &__badge {
+        border-radius: 1rem;
+        color: #fff;
+        font-size: 1.1rem;
+        font-weight: 700;
+        padding: 0.3rem 0.8rem;
+
+        &.is-win {
+            background: var(--mdt-green);
+        }
+
+        &.is-loss {
+            background: var(--mdt-red);
+        }
+    }
+
+    &__bubble {
+        border-radius: 50%;
+        color: #fff;
+        display: inline-block;
+        font-weight: 700;
+        height: 3rem;
+        line-height: 3rem;
+        text-align: center;
+        width: 3rem;
+
+        &.is-win {
+            background: var(--mdt-green);
+        }
+
+        &.is-loss {
+            background: var(--mdt-red);
+        }
+
+        &.is-outline {
+            border: 2px solid var(--mdt-line);
+            color: var(--mdt-text);
+            line-height: 2.6rem;
+        }
+    }
+
+    &__rings-wrap {
+        position: relative;
+    }
+
+    &__rings {
+        display: grid;
+        gap: 1rem 0.4rem;
+        grid-template-columns: repeat(5, 1fr);
+    }
+
+    &__ring {
+        align-self: start;
+        aspect-ratio: 1;
+        margin: auto;
+        max-width: 8.4rem;
+        position: relative;
+        transition: transform 0.3s;
+        width: 100%;
+
+        svg {
+            height: 100%;
+            transform: rotate(-90deg);
+            width: 100%;
+        }
+
+        span {
+            align-items: center;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            font-size: 1.5rem;
+            font-weight: 700;
+            inset: 0;
+            justify-content: center;
+            position: absolute;
+
+            i {
+                color: var(--mdt-muted);
+                font-size: 1rem;
+                font-style: normal;
+                font-weight: 600;
+            }
+        }
+
+        // The ring under the cursor is the last digit touched.
+        &.is-cursor {
+            transform: scale(1.1);
+
+            span {
+                background: var(--mdt-chip);
+            }
+        }
+
+        &.is-win,
+        &.is-loss {
+            transform: scale(1.1);
+            z-index: 1;
+
+            span,
+            span i {
+                color: #fff;
+            }
+        }
+
+        &.is-win span {
+            background: var(--mdt-green);
+            box-shadow: 0 0 1rem rgb(34 165 89 / 60%);
+        }
+
+        &.is-loss span {
+            background: var(--mdt-red);
+            box-shadow: 0 0 1rem rgb(229 56 79 / 55%);
+        }
+    }
+
+    &__dot {
+        background: var(--mdt-orange);
+        border-radius: 50%;
+        box-shadow: 0 0 0 0.4rem rgb(240 88 58 / 25%);
+        height: 1.4rem;
+        left: 0;
+        pointer-events: none;
+        position: absolute;
+        top: 0;
+        transition:
+            transform 0.45s ease,
+            background 0.3s;
+        width: 1.4rem;
+        z-index: 2;
+
+        &.is-win {
+            background: var(--mdt-green);
+        }
+
+        &.is-loss {
+            background: var(--mdt-red);
+        }
+    }
+
+    &__pattern {
+        display: grid;
+        gap: 0.6rem;
+        grid-template-columns: repeat(10, 1fr);
+
+        div {
+            align-items: center;
+            aspect-ratio: 1 / 1.1;
+            border-radius: 0.8rem;
+            display: flex;
+            font-size: 1.8rem;
+            font-weight: 600;
+            justify-content: center;
+
+            &.is-even {
+                background: rgb(31 181 165 / 18%);
+                color: var(--mdt-teal);
+            }
+
+            &.is-odd {
+                background: rgb(229 56 79 / 16%);
+                color: var(--mdt-red);
+            }
+
+            &.is-latest {
+                outline: 2px solid var(--mdt-blue);
+            }
+        }
+    }
+
+    &__options {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+
+        button {
+            align-items: center;
+            background: var(--mdt-card);
+            border: 2px solid var(--mdt-line);
+            border-radius: 1rem;
+            cursor: pointer;
+            display: flex;
+            flex: 1 1 45%;
+            font-size: 1.5rem;
+            font-weight: 600;
+            gap: 1rem;
+            padding: 1.2rem 0.8rem;
+            text-align: start;
+
+            i {
+                border: 2px solid var(--mdt-line);
+                border-radius: 50%;
+                flex: none;
+                height: 2.4rem;
+                width: 2.4rem;
+            }
+
+            &.is-active {
+                background: color-mix(in srgb, var(--mdt-teal) 14%, var(--mdt-card));
+                border-color: var(--mdt-teal);
+
+                i {
+                    background: #fff;
+                    border: 0.7rem solid var(--mdt-teal);
+                }
+            }
+
+            &:disabled {
+                cursor: not-allowed;
+                opacity: 0.7;
+            }
+        }
+    }
+
+    &__settings {
+        display: grid;
+        gap: 1rem;
+        grid-template-columns: repeat(3, 1fr);
+
+        label {
+            color: var(--mdt-muted);
+            display: flex;
+            flex-direction: column;
+            font-size: 1.2rem;
+            font-weight: 600;
+            gap: 0.5rem;
+            min-width: 0;
+        }
+
+        input,
+        select {
+            background: var(--mdt-chip);
+            border: 1px solid var(--mdt-line);
+            border-radius: 1rem;
+            color: var(--mdt-text);
+            font-size: 1.6rem;
+            font-weight: 600;
+            height: 4.8rem;
+            min-width: 0;
+            outline: 0;
+            padding: 0 1rem;
+            width: 100%;
+
+            &:focus {
+                border-color: var(--mdt-blue);
+            }
+        }
+    }
+
+    &__message {
+        background: color-mix(in srgb, var(--mdt-blue) 14%, var(--mdt-card));
+        border-inline-start: 4px solid var(--mdt-blue);
+        border-radius: 0.8rem;
+        margin: 1.2rem 0;
+        padding: 1.2rem 1.4rem;
+
+        &.is-win {
+            background: color-mix(in srgb, var(--mdt-green) 16%, var(--mdt-card));
+            border-color: var(--mdt-green);
+        }
+
+        &.is-loss,
+        &.is-error {
+            background: color-mix(in srgb, var(--mdt-red) 14%, var(--mdt-card));
+            border-color: var(--mdt-red);
+        }
+    }
+
+    &__actions {
+        display: grid;
+        gap: 0.8rem;
+        grid-template-columns: 1fr 7rem 1fr;
+
+        button {
+            border: 0;
+            border-radius: 1rem;
+            color: #fff;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            font-weight: 700;
+            justify-content: space-between;
+            overflow: hidden;
+            padding: 0;
+
+            &:disabled {
+                cursor: not-allowed;
+                opacity: 0.55;
+            }
+
+            b {
+                font-size: 1.7rem;
+                padding: 1.4rem 0.4rem 1rem;
+                text-align: center;
+            }
+
+            span {
+                background: rgb(0 0 0 / 22%);
+                display: flex;
+                font-size: 1.2rem;
+                justify-content: space-between;
+                padding: 0.9rem 1.2rem;
+                width: 100%;
+
+                em {
+                    font-style: normal;
+                }
+            }
+
+            &.is-over {
+                background: var(--mdt-teal);
+            }
+
+            &.is-under {
+                background: var(--mdt-red);
+            }
+
+            &.is-scan {
+                align-items: center;
+                background: var(--mdt-blue);
+                font-size: 1.2rem;
+                justify-content: center;
+                line-height: 1.2;
+                padding: 0.6rem;
+
+                small {
+                    font-size: 1rem;
+                    font-weight: 400;
+                }
+
+                &.is-running {
+                    background: #f59e0b;
+                }
+            }
+        }
+    }
+
+    &__map {
+        display: grid;
+        gap: 0.8rem;
+        grid-template-columns: repeat(3, 1fr);
+
+        > div {
+            border-radius: 1rem;
+            padding: 1rem;
+
+            b {
+                display: block;
+                margin-bottom: 0.8rem;
+            }
+
+            p {
+                background: color-mix(in srgb, var(--mdt-card) 80%, transparent);
+                border-radius: 0.6rem;
+                color: var(--mdt-text);
+                font-size: 1.2rem;
+                margin: 0.5rem 0;
+                padding: 0.6rem 0.8rem;
+            }
+
+            &.is-beginner {
+                background: color-mix(in srgb, #3b82f6 18%, var(--mdt-card));
+                color: #3b82f6;
+            }
+
+            &.is-intermediate {
+                background: color-mix(in srgb, #8b5cf6 18%, var(--mdt-card));
+                color: #8b5cf6;
+            }
+
+            &.is-pro {
+                background: color-mix(in srgb, #f59e0b 20%, var(--mdt-card));
+                color: #d98a06;
+            }
+        }
+    }
+}
+
+// Tablet: two columns, two-column market list.
+@container mdt (min-width: 70rem) {
+    .mdt {
+        &__grid {
+            align-items: start;
+            display: grid;
+            gap: 1.4rem;
+            grid-template-columns: 1fr 1fr;
+        }
+
+        &__menu {
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+}
+
+// Laptop / desktop: wider analysis column, larger rings and chart.
+@container mdt (min-width: 100rem) {
+    .mdt {
+        &__grid {
+            grid-template-columns: 1.15fr 1fr;
+        }
+
+        &__menu {
+            grid-template-columns: 1fr 1fr 1fr;
+        }
+
+        &__spark {
+            height: 5.6rem;
+            width: 20rem;
+        }
+
+        &__ring span {
+            font-size: 1.7rem;
+        }
+
+        &__pattern div {
+            font-size: 2.2rem;
+        }
+    }
+}
+
+// Narrow phones.
+@container mdt (max-width: 38rem) {
+    .manual-digit-trader {
+        padding: 1rem;
+    }
+
+    .mdt {
+        &__spark {
+            width: 8rem;
+        }
+
+        &__market-text b {
+            font-size: 1.4rem;
+        }
+
+        &__settings {
+            gap: 0.6rem;
+        }
+
+        &__actions {
+            grid-template-columns: 1fr 6rem 1fr;
+        }
+    }
+}

@@ -16,6 +16,7 @@ import {
     ChartsIcon,
     DashboardIcon,
     FreeBotsIcon,
+    ManualDigitTraderIcon,
     MarketPilotIcon,
     TradingViewIcon,
     TutorialsIcon,
@@ -50,6 +51,7 @@ import './main.scss';
 
 const ChartWrapper = lazy(() => import('../chart/chart-wrapper'));
 const MarketPilot = lazy(() => import('../market-pilot'));
+const ManualDigitTrader = lazy(() => import('../manual-digit-trader'));
 const Tutorial = lazy(() => import('../tutorials'));
 
 const AppWrapper = observer(() => {
@@ -441,6 +443,27 @@ const AppWrapper = observer(() => {
                                         }
                                     >
                                         <MarketPilot />
+                                    </Suspense>
+                                </div>
+                            </div>
+                            <div
+                                label={
+                                    <>
+                                        <ManualDigitTraderIcon height='18px' width='18px' />
+                                        <Localize i18n_default_text='Manual Digit Trader' />
+                                    </>
+                                }
+                                id='id-manual-digit-trader'
+                            >
+                                <div className={adaptive_tab_class}>
+                                    <Suspense
+                                        fallback={
+                                            <ChunkLoader
+                                                message={localize('Please wait, loading Manual Digit Trader...')}
+                                            />
+                                        }
+                                    >
+                                        <ManualDigitTrader />
                                     </Suspense>
                                 </div>
                             </div>

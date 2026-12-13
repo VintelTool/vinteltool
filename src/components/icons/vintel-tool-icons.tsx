@@ -21,7 +21,8 @@ export type LucideIconName =
     | 'download'
     | 'upload'
     | 'cloud-upload'
-    | 'workflow';
+    | 'workflow'
+    | 'hash';
 
 type TProps = { height?: string; width?: string; className?: string };
 type LucideIconProps = TProps & { name: LucideIconName };
@@ -66,6 +67,7 @@ export const DashboardIcon = (p: TProps) => <LucideIcon {...p} name='house' />;
 export const BotBuilderIcon = (p: TProps) => <LucideIcon {...p} name='cog' />;
 export const FreeBotsIcon = (p: TProps) => <LucideIcon {...p} name='bot' />;
 export const MarketPilotIcon = (p: TProps) => <LucideIcon {...p} name='activity' />;
+export const ManualDigitTraderIcon = (p: TProps) => <LucideIcon {...p} name='hash' />;
 export const QuickStrategyIcon = (p: TProps) => <LucideIcon {...p} name='zap' />;
 export const ChartsIcon = (p: TProps) => <LucideIcon {...p} name='chart-line' />;
 export const TradingViewIcon = (p: TProps) => <LucideIcon {...p} name='candlestick-chart' />;
