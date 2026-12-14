@@ -10,6 +10,8 @@ import { useStore } from '@/hooks/useStore';
 import { Localize } from '@deriv-com/translations';
 import { Header, useDevice, Wrapper } from '@deriv-com/ui';
 import AccountSwitcher from './account-switcher';
+import CurrencyToggle from './currency-toggle';
+import SocialLinks from './social-links';
 import MenuItems from './menu-items';
 import MobileMenu from './mobile-menu';
 import './header.scss';
@@ -209,6 +211,8 @@ const AppHeader = observer(() => {
                     {isDesktop && <MenuItems />}
                 </Wrapper>
                 <Wrapper variant='right'>
+                    <SocialLinks />
+                    <CurrencyToggle />
                     {renderAccountSection('right')}
                 </Wrapper>
             </Header>
