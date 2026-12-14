@@ -1,7 +1,9 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import useDisplayCurrency from '@/hooks/useDisplayCurrency';
 import AccountSwitcher from '../account-switcher';
 
 const mockCheckAndRegenerateWebSocket = jest.fn();
+const mockLogout = jest.fn();
 
 const mockAccountList = [
     { loginid: 'CR123', currency: 'USD', balance: 100, is_virtual: 0 },
@@ -9,10 +11,7 @@ const mockAccountList = [
 ];
 
 jest.mock('@/hooks/useApiBase', () => ({
-    useApiBase: jest.fn(() => ({
-        accountList: mockAccountList,
-        activeLoginid: 'CR123',
-    })),
+    useApiBase: jest.fn(() => ({ accountList: mockAccountList, activeLoginid: 'CR123' })),
 }));
 
 jest.mock('@/hooks/useStore', () => ({
@@ -22,20 +21,21 @@ jest.mock('@/hooks/useStore', () => ({
     })),
 }));
 
-jest.mock('@/hooks/useLogout', () => ({
-    useLogout: jest.fn(() => jest.fn()),
+jest.mock('@/hooks/useLogout', () => ({ useLogout: jest.fn(() => mockLogout) }));
+
+jest.mock('@/hooks/useDisplayCurrency', () => ({
+    __esModule: true,
+    KES_PER_USD: 129.2,
+    default: jest.fn(() => ({ currency: 'USD', toggle: jest.fn(), rate: 129.2 })),
 }));
 
-jest.mock('@/external/bot-skeleton/services/api/api-base', () => ({
-    api_base: { is_running: false },
-}));
+jest.mock('@/external/bot-skeleton/services/api/api-base', () => ({ api_base: { is_running: false } }));
 
 jest.mock('@deriv-com/translations', () => ({
     Localize: ({ i18n_default_text }: { i18n_default_text: string }) => <span>{i18n_default_text}</span>,
 }));
 
 jest.mock('@/components/shared', () => ({
-    addComma: (val: string) => val,
     getCurrencyDisplayCode: (c: string) => c,
     getDecimalPlaces: () => 2,
 }));
@@ -44,12 +44,7 @@ jest.mock('@/utils/account-helpers', () => ({
     isDemoAccount: (loginid: string) => loginid.startsWith('VR'),
 }));
 
-jest.mock('@/components/shared_ui/text', () => ({
-    __esModule: true,
-    default: ({ children, className }: { children: React.ReactNode; className?: string }) => (
-        <span className={className}>{children}</span>
-    ),
-}));
+jest.mock('../account-flag', () => ({ __esModule: true, default: () => <i data-testid='flag' /> }));
 
 jest.mock('../account-info-wrapper', () => ({
     __esModule: true,
@@ -67,10 +62,11 @@ const mockActiveAccount = {
     icon: null,
 };
 
+const open = () => fireEvent.click(screen.getByTestId('dt_acc_info'));
+
 describe('AccountSwitcher', () => {
     beforeEach(() => {
         jest.clearAllMocks();
-        // Reset module mocks to defaults
         const { useApiBase } = require('@/hooks/useApiBase');
         useApiBase.mockReturnValue({ accountList: mockAccountList, activeLoginid: 'CR123' });
         const { useStore } = require('@/hooks/useStore');
@@ -78,6 +74,7 @@ describe('AccountSwitcher', () => {
             client: { checkAndRegenerateWebSocket: mockCheckAndRegenerateWebSocket },
             run_panel: { is_running: false },
         });
+        (useDisplayCurrency as jest.Mock).mockReturnValue({ currency: 'USD', toggle: jest.fn(), rate: 129.2 });
         require('@/external/bot-skeleton/services/api/api-base').api_base.is_running = false;
     });
 
@@ -86,106 +83,108 @@ describe('AccountSwitcher', () => {
         expect(container).toBeEmptyDOMElement();
     });
 
-    it('renders active account type and balance', () => {
+    it('shows the active account balance in the header', () => {
         render(<AccountSwitcher activeAccount={mockActiveAccount} />);
-        expect(screen.getByText('Real account')).toBeInTheDocument();
         expect(screen.getByTestId('dt_balance')).toHaveTextContent('100.00 USD');
     });
 
-    it('opens dropdown on click when multiple accounts exist', () => {
+    it('prefers the live balance stream over the account list', () => {
+        const { useStore } = require('@/hooks/useStore');
+        useStore.mockReturnValue({
+            client: {
+                checkAndRegenerateWebSocket: mockCheckAndRegenerateWebSocket,
+                all_accounts_balance: { accounts: { CR123: { balance: 250.5, currency: 'USD' } } },
+            },
+            run_panel: { is_running: false },
+        });
         render(<AccountSwitcher activeAccount={mockActiveAccount} />);
-        fireEvent.click(screen.getByTestId('dt_acc_info'));
-        expect(screen.getByRole('listbox')).toBeInTheDocument();
+        expect(screen.getByTestId('dt_balance')).toHaveTextContent('250.50 USD');
     });
 
-    it('does not open dropdown when bot is running via run_panel', () => {
+    it('converts every balance to KES when the toggle is on KES', () => {
+        (useDisplayCurrency as jest.Mock).mockReturnValue({ currency: 'KES', toggle: jest.fn(), rate: 129.2 });
+        render(<AccountSwitcher activeAccount={mockActiveAccount} />);
+        expect(screen.getByTestId('dt_balance')).toHaveTextContent('12,920.00 KES');
+    });
+
+    it('shows a skeleton, never "null", until a balance arrives', () => {
+        const { useApiBase } = require('@/hooks/useApiBase');
+        useApiBase.mockReturnValue({
+            accountList: [{ loginid: 'CR123', currency: 'USD', is_virtual: 0 }],
+            activeLoginid: 'CR123',
+        });
+        const { container } = render(
+            <AccountSwitcher activeAccount={{ ...mockActiveAccount, balance: undefined as never }} />
+        );
+        expect(container.querySelector('.acc-sw__sk')).toBeInTheDocument();
+        expect(screen.getByTestId('dt_balance')).not.toHaveTextContent('null');
+    });
+
+    it('opens the accounts card on click', () => {
+        render(<AccountSwitcher activeAccount={mockActiveAccount} />);
+        open();
+        expect(screen.getByRole('dialog', { name: 'Accounts' })).toBeInTheDocument();
+        expect(screen.getByRole('tab', { name: 'Real' })).toHaveAttribute('aria-selected', 'true');
+    });
+
+    it('lists demo accounts on the Demo tab with their balance', () => {
+        render(<AccountSwitcher activeAccount={mockActiveAccount} />);
+        open();
+        fireEvent.click(screen.getByRole('tab', { name: 'Demo' }));
+        expect(screen.getByText('VRTC456')).toBeInTheDocument();
+        expect(screen.getByText('9,992.15 USD')).toBeInTheDocument();
+    });
+
+    it('does not open while a bot is running', () => {
         const { useStore } = require('@/hooks/useStore');
         useStore.mockReturnValue({
             client: { checkAndRegenerateWebSocket: mockCheckAndRegenerateWebSocket },
             run_panel: { is_running: true },
         });
         render(<AccountSwitcher activeAccount={mockActiveAccount} />);
-        fireEvent.click(screen.getByTestId('dt_acc_info'));
-        expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+        open();
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
 
-    it('does not open dropdown when api_base.is_running is true', () => {
+    it('does not open when api_base.is_running is true', () => {
         require('@/external/bot-skeleton/services/api/api-base').api_base.is_running = true;
         render(<AccountSwitcher activeAccount={mockActiveAccount} />);
-        fireEvent.click(screen.getByTestId('dt_acc_info'));
-        expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+        open();
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
 
-    it('does not open dropdown with a single account', () => {
-        const { useApiBase } = require('@/hooks/useApiBase');
-        useApiBase.mockReturnValue({
-            accountList: [{ loginid: 'CR123', currency: 'USD', balance: 100, is_virtual: 0 }],
-            activeLoginid: 'CR123',
-        });
+    it('closes on scrim click and on Escape', () => {
         render(<AccountSwitcher activeAccount={mockActiveAccount} />);
-        fireEvent.click(screen.getByTestId('dt_acc_info'));
-        expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
-    });
-
-    it('closes dropdown on outside click', () => {
-        render(<AccountSwitcher activeAccount={mockActiveAccount} />);
-        fireEvent.click(screen.getByTestId('dt_acc_info'));
-        expect(screen.getByRole('listbox')).toBeInTheDocument();
-        fireEvent.mouseDown(document.body);
-        expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
-    });
-
-    it('closes dropdown on Escape key', () => {
-        render(<AccountSwitcher activeAccount={mockActiveAccount} />);
-        fireEvent.click(screen.getByTestId('dt_acc_info'));
-        expect(screen.getByRole('listbox')).toBeInTheDocument();
+        open();
+        fireEvent.click(screen.getByTestId('dt_acc_scrim'));
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+        open();
         fireEvent.keyDown(document, { key: 'Escape' });
-        expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
 
-    it('sets localStorage and calls checkAndRegenerateWebSocket on account select', () => {
+    it('switches account: sets active_loginid and regenerates the websocket', () => {
         const setItemSpy = jest.spyOn(Storage.prototype, 'setItem');
         render(<AccountSwitcher activeAccount={mockActiveAccount} />);
-        fireEvent.click(screen.getByTestId('dt_acc_info'));
-        const options = screen.getAllByRole('option');
-        const inactiveOption = options.find(o => o.getAttribute('aria-selected') === 'false');
-        if (inactiveOption) fireEvent.click(inactiveOption);
+        open();
+        fireEvent.click(screen.getByRole('tab', { name: 'Demo' }));
+        fireEvent.click(screen.getByText('VRTC456').closest('button') as HTMLElement);
         expect(setItemSpy).toHaveBeenCalledWith('active_loginid', 'VRTC456');
         expect(mockCheckAndRegenerateWebSocket).toHaveBeenCalledTimes(1);
         setItemSpy.mockRestore();
     });
 
-    it('does not call checkAndRegenerateWebSocket when clicking the already-active account', () => {
+    it('does nothing when the already-active account is clicked', () => {
         render(<AccountSwitcher activeAccount={mockActiveAccount} />);
-        fireEvent.click(screen.getByTestId('dt_acc_info'));
-        const options = screen.getAllByRole('option');
-        const activeOption = options.find(o => o.getAttribute('aria-selected') === 'true');
-        if (activeOption) fireEvent.click(activeOption);
+        open();
+        fireEvent.click(screen.getByText('CR123').closest('button') as HTMLElement);
         expect(mockCheckAndRegenerateWebSocket).not.toHaveBeenCalled();
     });
 
-    it('sorts active account to the top of the list', () => {
-        const { useApiBase } = require('@/hooks/useApiBase');
-        useApiBase.mockReturnValue({
-            accountList: [
-                { loginid: 'VRTC456', currency: 'USD', balance: 9992.15, is_virtual: 1 },
-                { loginid: 'CR123', currency: 'USD', balance: 100, is_virtual: 0 },
-            ],
-            activeLoginid: 'CR123',
-        });
+    it('logs out from the card', () => {
         render(<AccountSwitcher activeAccount={mockActiveAccount} />);
-        fireEvent.click(screen.getByTestId('dt_acc_info'));
-        const options = screen.getAllByRole('option');
-        expect(options[0].getAttribute('aria-selected')).toBe('true');
-    });
-
-    it('trigger has correct ARIA attributes', () => {
-        render(<AccountSwitcher activeAccount={mockActiveAccount} />);
-        const trigger = screen.getByTestId('dt_acc_info');
-        expect(trigger).toHaveAttribute('role', 'button');
-        expect(trigger).toHaveAttribute('aria-expanded', 'false');
-        expect(trigger).toHaveAttribute('aria-haspopup', 'listbox');
-        fireEvent.click(trigger);
-        expect(trigger).toHaveAttribute('aria-expanded', 'true');
+        open();
+        fireEvent.click(screen.getByText('Logout').closest('button') as HTMLElement);
+        expect(mockLogout).toHaveBeenCalledTimes(1);
     });
 });

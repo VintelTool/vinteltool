@@ -1,49 +1,88 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import classNames from 'classnames';
 import { observer } from 'mobx-react-lite';
-import { addComma, getCurrencyDisplayCode, getDecimalPlaces } from '@/components/shared';
-import Text from '@/components/shared_ui/text';
+import { getCurrencyDisplayCode, getDecimalPlaces } from '@/components/shared';
 import { api_base } from '@/external/bot-skeleton/services/api/api-base';
+import useDisplayCurrency from '@/hooks/useDisplayCurrency';
 import { useApiBase } from '@/hooks/useApiBase';
+import { useLogout } from '@/hooks/useLogout';
 import { useStore } from '@/hooks/useStore';
 import { isDemoAccount } from '@/utils/account-helpers';
 import { Localize } from '@deriv-com/translations';
 import { TAccountSwitcher } from './common/types';
+import AccountFlag from './account-flag';
 import AccountInfoWrapper from './account-info-wrapper';
 import './account-switcher.scss';
 
+type TTab = 'real' | 'demo';
+
+// Long balances step down a size instead of overflowing (classes live in account-switcher.scss)
+const fit = (text: string) =>
+    text.length > 17 ? 'fit-xs' : text.length > 15 ? 'fit-sm' : text.length > 13 ? 'fit-md' : '';
+
+const toNumber = (value: unknown): number | null => {
+    if (typeof value === 'number' && !Number.isNaN(value)) return value;
+    if (typeof value === 'string' && value.trim() !== '' && !Number.isNaN(Number(value))) return Number(value);
+    return null;
+};
+
 const AccountSwitcher = observer(({ activeAccount }: TAccountSwitcher) => {
     const [isOpen, setIsOpen] = useState(false);
-    const wrapperRef = useRef<HTMLDivElement>(null);
+    const [tab, setTab] = useState<TTab>('real');
     const { accountList, activeLoginid } = useApiBase();
     const { client, run_panel } = useStore() ?? {};
+    const { currency: displayCurrency, rate } = useDisplayCurrency();
+    const handleLogout = useLogout();
 
     const is_bot_running = run_panel?.is_running || api_base.is_running;
-    const isSingleAccount = !accountList || accountList.length <= 1;
+    const canOpen = !is_bot_running;
 
     useEffect(() => {
-        const handleClickOutside = (e: MouseEvent) => {
-            if (wrapperRef.current && !wrapperRef.current.contains(e.target as Node)) {
-                setIsOpen(false);
-            }
-        };
-        const handleKeyDown = (e: KeyboardEvent) => {
+        if (!isOpen) return;
+        const onKeyDown = (e: KeyboardEvent) => {
             if (e.key === 'Escape') setIsOpen(false);
         };
-        document.addEventListener('mousedown', handleClickOutside);
-        document.addEventListener('keydown', handleKeyDown);
-        return () => {
-            document.removeEventListener('mousedown', handleClickOutside);
-            document.removeEventListener('keydown', handleKeyDown);
-        };
-    }, []);
+        document.addEventListener('keydown', onKeyDown);
+        return () => document.removeEventListener('keydown', onKeyDown);
+    }, [isOpen]);
 
-    const toggleDropdown = useCallback(() => {
-        if (is_bot_running || isSingleAccount) return;
-        setIsOpen(prev => !prev);
-    }, [is_bot_running, isSingleAccount]);
+    // Balances are the only live data here: live balance stream first, then the account list, then the client balance
+    const balanceFor = useCallback(
+        (loginid: string, listBalance?: unknown): number | null =>
+            toNumber(client?.all_accounts_balance?.accounts?.[loginid]?.balance) ??
+            toNumber(listBalance) ??
+            (loginid === activeLoginid ? toNumber(client?.balance) : null),
+        [client?.all_accounts_balance, client?.balance, activeLoginid]
+    );
 
-    const handleAccountSelect = useCallback(
+    const formatMoney = useCallback(
+        (amount: number | null, currency?: string): string | null => {
+            if (amount === null || !currency) return null;
+            if (displayCurrency === 'KES' && currency.toUpperCase() === 'USD') {
+                return `${(amount * rate).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} KES`;
+            }
+            const decimals = getDecimalPlaces(currency);
+            return `${amount.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals })} ${getCurrencyDisplayCode(currency)}`;
+        },
+        [displayCurrency, rate]
+    );
+
+    const rows = useMemo(
+        () =>
+            (accountList ?? [])
+                .map(account => ({
+                    loginid: account.loginid,
+                    currency: account.currency,
+                    isVirtual: isDemoAccount(account.loginid),
+                    isActive: account.loginid === activeLoginid,
+                    amount: balanceFor(account.loginid, account.balance),
+                }))
+                .sort((a, b) => (a.isActive ? -1 : b.isActive ? 1 : 0)),
+        [accountList, activeLoginid, balanceFor]
+    );
+
+    const select = useCallback(
         (loginid: string) => {
             localStorage.setItem('active_loginid', loginid);
             client?.checkAndRegenerateWebSocket();
@@ -52,136 +91,161 @@ const AccountSwitcher = observer(({ activeAccount }: TAccountSwitcher) => {
         [client]
     );
 
-    const formattedAccounts = useMemo(() => {
-        if (!accountList) return [];
-        return accountList
-            .map(account => ({
-                loginid: account.loginid,
-                currency: account.currency,
-                balance: addComma(Number(account.balance ?? 0).toFixed(getDecimalPlaces(account.currency))),
-                isVirtual: isDemoAccount(account.loginid),
-                isActive: account.loginid === activeLoginid,
-            }))
-            .sort((a, b) => (a.isActive ? -1 : b.isActive ? 1 : 0));
-    }, [accountList, activeLoginid]);
-
     if (!activeAccount) return null;
 
-    const { currency, isVirtual, balance } = activeAccount;
-    const showChevron = !isSingleAccount && !is_bot_running;
+    const headerText = formatMoney(balanceFor(activeAccount.loginid, activeAccount.balance), activeAccount.currency);
+    const visibleRows = rows.filter(r => r.isVirtual === (tab === 'demo'));
+
+    const toggle = () => {
+        if (!canOpen) return;
+        if (!isOpen) setTab(activeAccount.isVirtual ? 'demo' : 'real');
+        setIsOpen(open => !open);
+    };
 
     return (
-        <div className='acc-info__wrapper' ref={wrapperRef}>
+        <div className='acc-sw'>
             <AccountInfoWrapper>
-                <div
+                <button
+                    type='button'
                     data-testid='dt_acc_info'
                     id='dt_core_account-info_acc-info'
-                    role={showChevron ? 'button' : undefined}
-                    tabIndex={showChevron ? 0 : -1}
-                    aria-expanded={showChevron ? isOpen : undefined}
-                    aria-haspopup={showChevron ? 'listbox' : undefined}
-                    className={classNames('acc-info', {
-                        'acc-info--is-virtual': isVirtual,
-                        'acc-info--interactive': showChevron,
-                    })}
-                    onClick={toggleDropdown}
-                    onKeyDown={e => {
-                        if (showChevron && (e.key === 'Enter' || e.key === ' ')) {
-                            e.preventDefault();
-                            toggleDropdown();
-                        }
-                    }}
+                    className={classNames('acc-sw__trigger', { 'acc-sw__trigger--disabled': !canOpen })}
+                    aria-haspopup='dialog'
+                    aria-expanded={isOpen}
+                    onClick={toggle}
                 >
-                    <span className='acc-info__id' aria-hidden='true'></span>
-                    <div className='acc-info__content'>
-                        <div className='acc-info__account-type-header'>
-                            <Text as='p' size='xs' className='acc-info__account-type'>
-                                {isVirtual ? (
-                                    <Localize i18n_default_text='Demo account' />
-                                ) : (
-                                    <Localize i18n_default_text='Real account' />
-                                )}
-                            </Text>
-                            {showChevron && (
-                                <span
-                                    className={classNames('acc-info__select-arrow', {
-                                        'acc-info__select-arrow--invert': isOpen,
-                                    })}
-                                >
-                                    <svg width='12' height='12' viewBox='0 0 12 12' fill='none'>
-                                        <path
-                                            d='M2 4L6 8L10 4'
-                                            stroke='currentColor'
-                                            strokeWidth='1.5'
-                                            strokeLinecap='round'
-                                            strokeLinejoin='round'
-                                        />
-                                    </svg>
-                                </span>
-                            )}
-                        </div>
-                        {(typeof balance !== 'undefined' || !currency) && (
-                            <div className='acc-info__balance-section'>
-                                <p
-                                    data-testid='dt_balance'
-                                    className={classNames('acc-info__balance', {
-                                        'acc-info__balance--no-currency': !currency && !isVirtual,
-                                    })}
-                                >
-                                    {!currency ? (
-                                        <Localize i18n_default_text='No currency assigned' />
+                    <span className='acc-sw__icon'>
+                        <AccountFlag currency={activeAccount.currency} isVirtual={activeAccount.isVirtual} />
+                    </span>
+                    <span className='acc-sw__balance-wrap'>
+                        <span
+                            data-testid='dt_balance'
+                            className={classNames('acc-sw__balance', headerText ? fit(headerText) : '')}
+                            title={headerText ?? undefined}
+                        >
+                            {headerText ?? <span className='acc-sw__sk' />}
+                        </span>
+                    </span>
+                    {canOpen && (
+                        <svg
+                            className={classNames('acc-sw__chev', { 'acc-sw__chev--up': isOpen })}
+                            width='18'
+                            height='18'
+                            viewBox='0 0 24 24'
+                            fill='none'
+                            stroke='currentColor'
+                            strokeWidth='2.5'
+                            strokeLinecap='round'
+                            strokeLinejoin='round'
+                        >
+                            <path d='M6 9l6 6 6-6' />
+                        </svg>
+                    )}
+                </button>
+            </AccountInfoWrapper>
+            {isOpen &&
+                createPortal(
+                    <>
+                        <div className='acc-sw__scrim' data-testid='dt_acc_scrim' onClick={() => setIsOpen(false)} />
+                        <section className='acc-sw__card' role='dialog' aria-label='Accounts'>
+                            <div className='acc-sw__tabs' role='tablist'>
+                                {(['real', 'demo'] as const).map(t => (
+                                    <button
+                                        key={t}
+                                        type='button'
+                                        role='tab'
+                                        aria-selected={tab === t}
+                                        className={classNames('acc-sw__tab', { 'acc-sw__tab--on': tab === t })}
+                                        onClick={() => setTab(t)}
+                                    >
+                                        {t === 'real' ? (
+                                            <Localize i18n_default_text='Real' />
+                                        ) : (
+                                            <Localize i18n_default_text='Demo' />
+                                        )}
+                                    </button>
+                                ))}
+                            </div>
+                            <div className='acc-sw__body'>
+                                <p className='acc-sw__section'>
+                                    {tab === 'real' ? (
+                                        <Localize i18n_default_text='Deriv accounts' />
                                     ) : (
-                                        `${balance} ${getCurrencyDisplayCode(currency)}`
+                                        <Localize i18n_default_text='Deriv account' />
                                     )}
                                 </p>
-                            </div>
-                        )}
-                    </div>
-                </div>
-            </AccountInfoWrapper>
-            {isOpen && (
-                <div className='acc-dropdown' role='listbox'>
-                    {formattedAccounts.map(account => (
-                        <div
-                            key={account.loginid}
-                            role='option'
-                            aria-selected={account.isActive}
-                            tabIndex={0}
-                            className={classNames('acc-dropdown__account', {
-                                'acc-dropdown__account--selected': account.isActive,
-                                'acc-dropdown__account--virtual': account.isVirtual,
-                            })}
-                            onClick={() => !account.isActive && handleAccountSelect(account.loginid)}
-                            onKeyDown={e => {
-                                if (!account.isActive && (e.key === 'Enter' || e.key === ' ')) {
-                                    e.preventDefault();
-                                    handleAccountSelect(account.loginid);
-                                }
-                            }}
-                        >
-                            <Text
-                                size='xxxs'
-                                className={classNames('acc-dropdown__account-type', {
-                                    'acc-dropdown__account-type--virtual': account.isVirtual,
+                                {visibleRows.map(row => {
+                                    const text = formatMoney(row.amount, row.currency);
+                                    return (
+                                        <button
+                                            key={row.loginid}
+                                            type='button'
+                                            className={classNames('acc-sw__row', { 'acc-sw__row--on': row.isActive })}
+                                            aria-current={row.isActive || undefined}
+                                            onClick={() => !row.isActive && select(row.loginid)}
+                                        >
+                                            <span className='acc-sw__icon acc-sw__icon--lg'>
+                                                <AccountFlag currency={row.currency} isVirtual={row.isVirtual} />
+                                            </span>
+                                            <span className='acc-sw__meta'>
+                                                <span className='acc-sw__name'>
+                                                    {row.isVirtual ? (
+                                                        <Localize i18n_default_text='Demo' />
+                                                    ) : (
+                                                        getCurrencyDisplayCode(row.currency ?? '')
+                                                    )}
+                                                </span>
+                                                <span className='acc-sw__id'>{row.loginid}</span>
+                                            </span>
+                                            <span className={classNames('acc-sw__amount', text ? fit(text) : '')}>
+                                                {text ?? <span className='acc-sw__sk' />}
+                                            </span>
+                                        </button>
+                                    );
                                 })}
-                            >
-                                {account.isVirtual ? (
-                                    <Localize i18n_default_text='Demo account' />
-                                ) : (
-                                    <Localize i18n_default_text='Real account' />
+                                {/* Layout only for now: only balances are connected */}
+                                {tab === 'demo' && (
+                                    <button type='button' className='acc-sw__btn acc-sw__btn--block'>
+                                        <Localize i18n_default_text='Reset demo balance' />
+                                    </button>
                                 )}
-                            </Text>
-                            <Text size='xs' weight='bold' className='acc-dropdown__balance'>
-                                {account.currency ? (
-                                    `${account.balance} ${getCurrencyDisplayCode(account.currency)}`
-                                ) : (
-                                    <Localize i18n_default_text='No currency assigned' />
+                            </div>
+                            <a href='#cfd' className='acc-sw__cfd' onClick={e => e.preventDefault()}>
+                                <Localize i18n_default_text='Looking for CFD accounts? Go to Trader’s Hub' />
+                            </a>
+                            <div className='acc-sw__foot'>
+                                {tab === 'real' && (
+                                    <button type='button' className='acc-sw__btn'>
+                                        <Localize i18n_default_text='Manage accounts' />
+                                    </button>
                                 )}
-                            </Text>
-                        </div>
-                    ))}
-                </div>
-            )}
+                                <button
+                                    type='button'
+                                    className='acc-sw__logout'
+                                    onClick={() => {
+                                        setIsOpen(false);
+                                        handleLogout();
+                                    }}
+                                >
+                                    <Localize i18n_default_text='Logout' />
+                                    <svg
+                                        width='20'
+                                        height='20'
+                                        viewBox='0 0 24 24'
+                                        fill='none'
+                                        stroke='currentColor'
+                                        strokeWidth='2'
+                                        strokeLinecap='round'
+                                        strokeLinejoin='round'
+                                    >
+                                        <path d='M9 4H5a1 1 0 00-1 1v14a1 1 0 001 1h4M16 8l4 4-4 4M20 12H9' />
+                                    </svg>
+                                </button>
+                            </div>
+                        </section>
+                    </>,
+                    document.body
+                )}
         </div>
     );
 });

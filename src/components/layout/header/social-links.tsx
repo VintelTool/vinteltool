@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import './social-links.scss';
 
-// Paste your links here. Tapping an icon opens its link in a new tab.
+// Tapping an icon opens its link in a new tab. TikTok is empty until you add the link.
 const SOCIAL_LINKS = {
-    whatsapp: '',
-    telegram: '',
+    whatsapp: 'https://wa.me/254755622770',
+    telegram: 'https://t.me/vinteltool',
     tiktok: '',
-    group: '',
+    group: 'https://chat.whatsapp.com/KZmxgCkV1qOLyU3fZIPt3X?s=cl&p=a&iam=2',
 };
 
 // Lucide shapes in brand colours (Lucide has no official brand logos)

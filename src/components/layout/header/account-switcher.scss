@@ -820,7 +820,17 @@
         width: 32px;
         height: 32px;
         overflow: hidden;
+        background: transparent; // never paint a disc behind the flag: it shows as a light circle in dark theme
         border-radius: 50%;
+
+        img,
+        svg {
+            display: block;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+        }
 
         &--lg {
             width: 36px;
@@ -1103,7 +1113,12 @@
     display: inline-block;
     width: 76px;
     height: 14px;
-    background: linear-gradient(90deg, #e3e8f0, #d0d7e2, #e3e8f0);
+    background: linear-gradient(
+        90deg,
+        var(--border-normal, #e3e8f0),
+        var(--general-active, #d0d7e2),
+        var(--border-normal, #e3e8f0)
+    );
     background-size: 200% 100%;
     border-radius: 4px;
     animation: acc-sw-sk 1.2s linear infinite;
