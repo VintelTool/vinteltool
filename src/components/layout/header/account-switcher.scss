@@ -786,3 +786,359 @@
         }
     }
 }
+
+
+/* OptaFX account switcher styles */
+.acc-sw {
+    --sw-surface: var(--general-main-1, #fff);
+    --sw-text: var(--text-prominent, #0b1b3a);
+    --sw-muted: var(--text-less-prominent, #6b7a90);
+    --sw-line: var(--border-normal, #e3e8f0);
+    --sw-sel: var(--general-active, #d9dee3);
+    --sw-accent: var(--brand-red-coral, #ff444f);
+    --sw-teal: #2bb3a3;
+
+    &__trigger {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        max-width: 58vw;
+        padding: 4px 6px;
+        background: none;
+        border: 0;
+        color: inherit;
+        cursor: pointer;
+
+        &--disabled {
+            cursor: default;
+        }
+    }
+
+    &__icon {
+        display: inline-flex;
+        flex: none;
+        width: 32px;
+        height: 32px;
+        overflow: hidden;
+        border-radius: 50%;
+
+        &--lg {
+            width: 36px;
+            height: 36px;
+        }
+    }
+
+    &__balance {
+        min-width: 0;
+        overflow: hidden;
+        font-size: 15px;
+        font-variant-numeric: tabular-nums;
+        font-weight: 600;
+        color: var(--sw-teal);
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    &__chev {
+        flex: none;
+        transition: transform 0.2s;
+
+        &--up {
+            transform: rotate(180deg);
+        }
+    }
+
+    // Long balances shrink instead of overflowing
+    .fit-md {
+        font-size: 14px;
+    }
+
+    .fit-sm {
+        font-size: 13px;
+    }
+
+    .fit-xs {
+        font-size: 12px;
+    }
+
+    &__scrim {
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        background: rgba(0, 0, 0, 0.55);
+    }
+
+    &__card {
+        position: fixed;
+        top: 46%;
+        left: 50%;
+        z-index: 1001;
+        width: min(calc(100% - 72px), 408px);
+        background: var(--sw-surface);
+        border-radius: 14px;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+        transform: translate(-50%, -50%);
+        color: var(--sw-text);
+    }
+
+    &__tabs {
+        display: flex;
+    }
+
+    &__tab {
+        flex: 1;
+        padding: 18px 0 14px;
+        background: none;
+        border: 0;
+        border-bottom: 2px solid transparent;
+        color: var(--sw-muted);
+        cursor: pointer;
+        font: inherit;
+
+        &--on {
+            border-bottom-color: var(--sw-accent);
+            color: var(--sw-text);
+            font-weight: 700;
+        }
+    }
+
+    &__body {
+        padding: 16px 12px 12px;
+    }
+
+    &__section {
+        margin: 0 0 8px;
+        padding: 0 12px;
+        font-weight: 700;
+    }
+
+    &__row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        padding: 10px 12px;
+        background: none;
+        border: 0;
+        border-radius: 6px;
+        color: inherit;
+        cursor: pointer;
+        font: inherit;
+        text-align: left;
+
+        &--on {
+            background: var(--sw-sel);
+        }
+    }
+
+    &__meta {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+    &__name {
+        font-weight: 600;
+    }
+
+    &__id {
+        overflow: hidden;
+        color: var(--sw-muted);
+        font-size: 12px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    &__amount {
+        flex: none;
+        font-variant-numeric: tabular-nums;
+        font-weight: 600;
+        max-width: 55%;
+        overflow: hidden;
+        text-align: right;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    &__btn {
+        display: inline-block;
+        padding: 10px 14px;
+        background: var(--sw-surface);
+        border: 1px solid var(--sw-line);
+        border-radius: 6px;
+        color: var(--sw-text);
+        cursor: pointer;
+        font: inherit;
+        font-weight: 600;
+        text-decoration: none;
+
+        &--block {
+            display: block;
+            width: 100%;
+            margin-top: 12px;
+            text-align: left;
+        }
+    }
+
+    &__cfd {
+        display: block;
+        padding: 12px;
+        border-top: 4px solid var(--general-section-1, #f2f3f4);
+        border-bottom: 4px solid var(--general-section-1, #f2f3f4);
+        color: var(--sw-accent);
+        text-align: center;
+        text-decoration: none;
+    }
+
+    &__foot {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 12px;
+        padding: 20px 24px;
+    }
+
+    &__logout {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: none;
+        border: 0;
+        color: var(--sw-muted);
+        cursor: pointer;
+        font: inherit;
+    }
+}
+
+// Currency toggle: slides on switch. USD = subtle brown, KES = navy-to-royal-blue
+.acc-sw__cur {
+    position: relative;
+    display: inline-grid;
+    flex: none;
+    grid-template-columns: 1fr 1fr;
+    width: 62px;
+    height: 24px;
+    margin-right: 8px;
+    padding: 0;
+    overflow: hidden;
+    background: var(--general-main-1, #fff);
+    border: 1px solid var(--border-normal, #e3e8f0);
+    border-radius: 12px;
+    cursor: pointer;
+    font: 700 10.5px/22px inherit;
+
+    span {
+        position: relative;
+        z-index: 1;
+        color: var(--text-less-prominent, #6b7a90);
+        text-align: center;
+        transition: color 0.25s;
+    }
+
+    &-th {
+        position: absolute;
+        top: 1px;
+        bottom: 1px;
+        left: 1px;
+        width: calc(50% - 1px);
+        background: #a07c5b;
+        border-radius: 11px;
+        transition: transform 0.3s cubic-bezier(0.4, 0.1, 0.2, 1);
+
+        &::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, #0a1f6e, #2d5be3);
+            border-radius: inherit;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+    }
+
+    &-usd {
+        color: #fff !important;
+    }
+
+    &[aria-checked='true'] {
+        .acc-sw__cur-th {
+            transform: translateX(100%);
+
+            &::after {
+                opacity: 1;
+            }
+        }
+
+        .acc-sw__cur-usd {
+            color: var(--text-less-prominent, #6b7a90) !important;
+        }
+
+        .acc-sw__cur-kes {
+            color: #fff;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        &-th,
+        &-th::after {
+            transition: none;
+        }
+    }
+}
+
+// Balances use Roboto Bold
+.acc-sw__balance,
+.acc-sw__amount {
+    font-family: Roboto, 'Helvetica Neue', Arial, sans-serif;
+    font-weight: 700;
+}
+
+.acc-sw__balance-wrap {
+    display: inline-flex;
+    min-width: 0;
+}
+
+.acc-sw__sk {
+    display: inline-block;
+    width: 76px;
+    height: 14px;
+    background: linear-gradient(90deg, #e3e8f0, #d0d7e2, #e3e8f0);
+    background-size: 200% 100%;
+    border-radius: 4px;
+    animation: acc-sw-sk 1.2s linear infinite;
+}
+
+@keyframes acc-sw-sk {
+    to {
+        background-position: -200% 0;
+    }
+}
+
+// The card is rendered in a portal on document.body, so it needs its own tokens and fit classes
+.acc-sw__card {
+    --sw-surface: var(--general-main-1, #fff);
+    --sw-text: var(--text-prominent, #0b1b3a);
+    --sw-muted: var(--text-less-prominent, #6b7a90);
+    --sw-line: var(--border-normal, #e3e8f0);
+    --sw-sel: var(--general-active, #d9dee3);
+    --sw-accent: var(--brand-red-coral, #ff444f);
+}
+
+.acc-sw__card .fit-md,
+.acc-sw__card .fit-sm,
+.acc-sw__card .fit-xs {
+    white-space: nowrap;
+}
+
+.acc-sw__card .fit-md {
+    font-size: 14px;
+}
+
+.acc-sw__card .fit-sm {
+    font-size: 13px;
+}
+
+.acc-sw__card .fit-xs {
+    font-size: 12px;
+}
