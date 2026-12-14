@@ -208,11 +208,13 @@ const AppHeader = observer(() => {
             >
                 <Wrapper variant='left'>
                     <MobileMenu onLogout={handleLogout} />
+                    <div className='header-left-actions'>
+                        <SocialLinks />
+                        <CurrencyToggle />
+                    </div>
                     {isDesktop && <MenuItems />}
                 </Wrapper>
                 <Wrapper variant='right'>
-                    <SocialLinks />
-                    <CurrencyToggle />
                     {renderAccountSection('right')}
                 </Wrapper>
             </Header>
