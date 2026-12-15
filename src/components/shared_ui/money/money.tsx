@@ -1,6 +1,6 @@
 import React from 'react';
 import { formatMoney } from '@/components/shared';
-import useDisplayCurrency, { convertDisplayAmount } from '@/hooks/useDisplayCurrency';
+import useDisplayCurrency, { convertDisplayAmount, getEffectiveDisplayCurrency } from '@/hooks/useDisplayCurrency';
 
 type TMoneyProps = {
     amount: number | string;
@@ -25,9 +25,10 @@ const Money = ({
         ? convertDisplayAmount(numericAmount, currency, displayCurrency, rate)
         : 0;
     const sign = numericAmount && (numericAmount < 0 || has_sign) ? (numericAmount > 0 ? '+' : '-') : '';
+    const effectiveCurrency = getEffectiveDisplayCurrency(currency, displayCurrency);
     const value = has_sign || should_format ? Math.abs(convertedAmount) : convertedAmount;
     const finalAmount = should_format
-        ? displayCurrency === currency.toUpperCase()
+        ? effectiveCurrency === currency.toUpperCase()
             ? formatMoney(currency, value, true, 0, 0)
             : value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
         : value;
@@ -36,7 +37,7 @@ const Money = ({
         <React.Fragment>
             <span>{has_sign && sign}</span>
             <span data-testid='dt_span' className={className}>
-                {finalAmount} {show_currency && displayCurrency}
+                {finalAmount} {show_currency && effectiveCurrency}
             </span>
         </React.Fragment>
     );
