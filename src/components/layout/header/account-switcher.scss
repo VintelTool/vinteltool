@@ -817,8 +817,8 @@
     &__icon {
         display: inline-flex;
         flex: none;
-        width: 32px;
-        height: 32px;
+        width: 28px;
+        height: 28px;
         overflow: hidden;
         background: transparent; // never paint a disc behind the flag: it shows as a light circle in dark theme
         border-radius: 50%;
@@ -833,17 +833,19 @@
         }
 
         &--lg {
-            width: 36px;
-            height: 36px;
+            width: 32px;
+            height: 32px;
         }
     }
 
     &__balance {
         min-width: 0;
         overflow: hidden;
+        font-family: Roboto, 'Helvetica Neue', Arial, sans-serif;
         font-size: 15px;
+        font-style: normal;
         font-variant-numeric: tabular-nums;
-        font-weight: 600;
+        font-weight: 700;
         color: var(--sw-teal);
         text-overflow: ellipsis;
         white-space: nowrap;
@@ -969,8 +971,11 @@
 
     &__amount {
         flex: none;
+        font-family: Roboto, 'Helvetica Neue', Arial, sans-serif;
+        font-size: 15px;
+        font-style: normal;
         font-variant-numeric: tabular-nums;
-        font-weight: 600;
+        font-weight: 700;
         max-width: 55%;
         overflow: hidden;
         text-align: right;
@@ -1104,10 +1109,11 @@
     }
 }
 
-// Balances use Roboto Bold
+// Account balances use Roboto Bold with normal text styling
 .acc-sw__balance,
 .acc-sw__amount {
     font-family: Roboto, 'Helvetica Neue', Arial, sans-serif;
+    font-style: normal;
     font-weight: 700;
 }
 
