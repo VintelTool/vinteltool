@@ -24,7 +24,7 @@ const Configure = ({ tabs, layout, onSave }: TProps) => {
         setOrder(next.order);
         setHidden(next.hidden);
         setHasChanges(false);
-    }, [layout, tabs]);
+    }, [layout]);
 
     const moveTab = (fromId: number, toId: number) => {
         if (fromId === toId) return;
