@@ -343,7 +343,7 @@ const AppWrapper = observer(() => {
     React.useEffect(() => {
         if (tabLayout.hidden.includes(active_tab)) handleTabChange(DBOT_TABS.CONFIGURE);
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [tabLayout]);
+    }, [tabLayout, active_tab]);
     const adaptive_tab_class = classNames('main__adaptive-tab-content', {
         'main__adaptive-tab-content--drawer-open': isDesktop && is_drawer_open,
     });
