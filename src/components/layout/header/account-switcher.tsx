@@ -2,7 +2,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import classNames from 'classnames';
 import { observer } from 'mobx-react-lite';
-import { getCurrencyDisplayCode, getDecimalPlaces } from '@/components/shared';
+import { getCurrencyDisplayCode, getDecimalPlaces, isProduction } from '@/components/shared';
+import brandConfig from '../../../../brand.config.json';
 import { api_base } from '@/external/bot-skeleton/services/api/api-base';
 import useDisplayCurrency from '@/hooks/useDisplayCurrency';
 import { useApiBase } from '@/hooks/useApiBase';
@@ -34,6 +35,8 @@ const AccountSwitcher = observer(({ activeAccount }: TAccountSwitcher) => {
     const { client, run_panel } = useStore() ?? {};
     const { currency: displayCurrency, rate } = useDisplayCurrency();
     const handleLogout = useLogout();
+    const [isResettingDemo, setIsResettingDemo] = useState(false);
+    const [resetMessage, setResetMessage] = useState('');
 
     const is_bot_running = run_panel?.is_running || api_base.is_running;
     const canOpen = !is_bot_running;
@@ -203,11 +206,49 @@ const AccountSwitcher = observer(({ activeAccount }: TAccountSwitcher) => {
                                         </button>
                                     );
                                 })}
-                                {/* Layout only for now: only balances are connected */}
                                 {tab === 'demo' && (
-                                    <button type='button' className='acc-sw__btn acc-sw__btn--block'>
-                                        <Localize i18n_default_text='Reset demo balance' />
-                                    </button>
+                                    <>
+                                        <button
+                                            type='button'
+                                            className='acc-sw__btn acc-sw__btn--block'
+                                            disabled={isResettingDemo || !rows.some(row => row.isVirtual)}
+                                            onClick={async () => {
+                                                const demoAccount = rows.find(row => row.isVirtual);
+                                                const accessToken = localStorage.getItem('authToken');
+                                                if (!demoAccount || !accessToken) {
+                                                    setResetMessage('Unable to find the authenticated demo account. Please sign in again.');
+                                                    return;
+                                                }
+                                                setIsResettingDemo(true);
+                                                setResetMessage('');
+                                                try {
+                                                    const environment = isProduction() ? 'production' : 'staging';
+                                                    const baseUrl = brandConfig.platform.derivws.url[environment];
+                                                    const optionsDirectory = brandConfig.platform.derivws.directories.options;
+                                                    const response = await fetch(
+                                                        `${baseUrl}${optionsDirectory}accounts/${encodeURIComponent(demoAccount.loginid)}/reset-demo-balance`,
+                                                        {
+                                                            method: 'POST',
+                                                            headers: { Authorization: `Bearer ${accessToken}` },
+                                                        }
+                                                    );
+                                                    if (!response.ok) {
+                                                        const detail = await response.text();
+                                                        throw new Error(detail || `Request failed (${response.status})`);
+                                                    }
+                                                    client?.checkAndRegenerateWebSocket();
+                                                    setResetMessage('Demo balance reset successfully.');
+                                                } catch (error) {
+                                                    setResetMessage(error instanceof Error ? error.message : 'Could not reset demo balance.');
+                                                } finally {
+                                                    setIsResettingDemo(false);
+                                                }
+                                            }}
+                                        >
+                                            {isResettingDemo ? 'Resetting…' : <Localize i18n_default_text='Reset demo balance' />}
+                                        </button>
+                                        {resetMessage && <p className='acc-sw__reset-message' role='status'>{resetMessage}</p>}
+                                    </>
                                 )}
                             </div>
                             <a href='#cfd' className='acc-sw__cfd' onClick={e => e.preventDefault()}>
