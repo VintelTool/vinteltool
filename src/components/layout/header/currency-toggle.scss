@@ -1,51 +1,44 @@
+/* Compact, screenshot-style KES / USD segmented control */
 .acc-sw__cur {
     position: relative;
     display: inline-grid;
     flex: none;
     grid-template-columns: 1fr 1fr;
-    width: 76px;
-    height: 30px;
+    width: 68px;
+    height: 27px;
     margin-right: 8px;
-    padding: 0;
+    padding: 2px;
     overflow: hidden;
-    background: linear-gradient(145deg, #f7f8fa, #d9dee7);
-    border: 1px solid rgba(100, 116, 139, 0.45);
-    border-radius: 7px;
-    box-shadow: inset 1px 1px 2px rgba(255,255,255,.9), inset -1px -1px 2px rgba(15,23,42,.12), 2px 3px 5px rgba(15,23,42,.18);
+    background: #d7dadd;
+    border: 1px solid rgba(40, 48, 58, 0.18);
+    border-radius: 3px;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.16), 0 1px 2px rgba(0, 0, 0, 0.12);
     cursor: pointer;
-    font-family: inherit;
-    font-size: 10.5px;
+    font-family: Roboto, Arial, sans-serif;
+    font-size: 10px;
     font-weight: 800;
-    line-height: 28px;
+    line-height: 23px;
+    -webkit-tap-highlight-color: transparent;
 
     span {
         position: relative;
         z-index: 1;
-        color: var(--text-less-prominent, #6b7a90);
+        color: #42464b;
         text-align: center;
-        transition: color 0.25s;
+        transition: color 0.2s ease;
     }
 
     &-th {
         position: absolute;
-        top: 1px;
-        bottom: 1px;
-        left: 1px;
-        width: calc(50% - 1px);
+        z-index: 0;
+        top: 2px;
+        bottom: 2px;
+        left: 2px;
+        width: calc(50% - 2px);
         background: #ff444f;
-        border-radius: 5px;
-        box-shadow: 1px 2px 3px rgba(15,23,42,.24), inset 1px 1px 1px rgba(255,255,255,.35);
-        transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
-
-        &::after {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background: #ff444f;
-            border-radius: inherit;
-            opacity: 0;
-            transition: opacity 0.3s;
-        }
+        border-radius: 2px;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.22), inset 0 1px rgba(255, 255, 255, 0.28);
+        transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     &-usd {
@@ -55,14 +48,10 @@
     &[aria-checked='true'] {
         .acc-sw__cur-th {
             transform: translateX(100%);
-
-            &::after {
-                opacity: 1;
-            }
         }
 
         .acc-sw__cur-usd {
-            color: var(--text-less-prominent, #6b7a90) !important;
+            color: #42464b !important;
         }
 
         .acc-sw__cur-kes {
@@ -71,8 +60,7 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-        &-th,
-        &-th::after {
+        &-th {
             transition: none;
         }
     }
