@@ -14,7 +14,7 @@ const CurrencyToggle = () => {
             className='acc-sw__cur'
             onClick={toggle}
         >
-            <i className='acc-sw__cur-th' />
+            <i className='acc-sw__cur-th' aria-hidden='true' />
             <span className='acc-sw__cur-usd'>USD</span>
             <span className='acc-sw__cur-kes'>KES</span>
         </button>
