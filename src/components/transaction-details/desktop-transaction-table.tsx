@@ -64,6 +64,7 @@ export default function DesktopTransactionTable({
     transaction_columns,
     account,
     balance,
+    currency,
 }: TDesktopTransactionTable) {
     return (
         <div data-testid='transaction_details_tables' className='transaction-details-tables'>
@@ -152,8 +153,8 @@ export default function DesktopTransactionTable({
                 <div className={`${PARENT_CLASS}__table-row`}>
                     <TableCell label={account} extra_classes={[`${PARENT_CLASS}__table-cell--grow-mid`]} />
                     <TableCell label={result?.number_of_runs} />
-                    <TableCell label={Math.abs(result?.total_stake ?? 0).toFixed(2)} />
-                    <TableCell label={Math.abs(result?.total_payout ?? 0).toFixed(2)} />
+                    <TableCell label={<Money amount={Math.abs(result?.total_stake ?? 0)} currency={currency || 'USD'} className='' show_currency should_format />} />
+                    <TableCell label={<Money amount={Math.abs(result?.total_payout ?? 0)} currency={currency || 'USD'} className='' show_currency should_format />} />
                     <TableCell label={result?.won_contracts} />
                     <TableCell label={result?.lost_contracts} extra_classes={[`${PARENT_CLASS}__loss`]} />
                     <TableCell
@@ -167,11 +168,11 @@ export default function DesktopTransactionTable({
                                 )}
                                 data-testid='transaction_details_table_profit'
                             >
-                                {Math.abs(result?.total_profit ?? 0).toFixed(2)}
+                                <Money amount={Math.abs(result?.total_profit ?? 0)} currency={currency || 'USD'} className='' show_currency should_format />
                             </div>
                         }
                     />
-                    <TableCell label={balance} />
+                    <TableCell label={<Money amount={Number(balance) || 0} currency={currency || 'USD'} className='' show_currency should_format />} />
                 </div>
             </div>
         </div>
