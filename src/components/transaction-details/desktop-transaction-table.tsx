@@ -9,6 +9,7 @@ import { MarketIcon } from '../market/market-icon';
 import { convertDateFormat } from '../shared';
 import Popover from '../shared_ui/popover';
 import { TradeTypeIcon } from '../trade-type/trade-type-icon';
+import Money from '../shared_ui/money/money';
 import { TColumn, TDesktopTransactionTable, TTableCell } from './transaction-details.types';
 
 const PARENT_CLASS = 'transaction-details-modal-desktop';
@@ -114,7 +115,7 @@ export default function DesktopTransactionTable({
                                 />
                                 <TableCell label={data?.entry_spot} loader={!data?.entry_spot} />
                                 <TableCell label={data?.exit_spot} loader={!data.exit_spot} />
-                                <TableCell label={Math.abs(data?.buy_price ?? 0).toFixed(2)} />
+                                <TableCell label={<Money amount={Math.abs(data?.buy_price ?? 0)} currency={data?.currency || 'USD'} className='' show_currency should_format />} />
                                 <TableCell
                                     label={
                                         <div
@@ -123,7 +124,7 @@ export default function DesktopTransactionTable({
                                                 [`${PARENT_CLASS}__profit--loss`]: data?.profit < 0,
                                             })}
                                         >
-                                            {Math.abs(data?.profit ?? 0).toFixed(2)}
+                                            <Money amount={Math.abs(data?.profit ?? 0)} currency={data?.currency || 'USD'} className='' show_currency should_format />
                                         </div>
                                     }
                                     loader={!data.is_completed}
