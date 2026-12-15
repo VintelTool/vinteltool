@@ -67,29 +67,31 @@ export const migrateLegacyActiveTab = () => {
 
     if (raw_active_tab === null) {
         localStorage.setItem(ACTIVE_TAB_LAYOUT_VERSION_KEY, ACTIVE_TAB_LAYOUT_VERSION);
-        return 0;
+        return DBOT_TABS.DASHBOARD;
     }
 
     const stored_index = Number(raw_active_tab);
+    if (!Number.isInteger(stored_index) || stored_index < 0) return save(DBOT_TABS.DASHBOARD);
     if (version === ACTIVE_TAB_LAYOUT_VERSION) {
-        return Number.isInteger(stored_index) && stored_index >= 0 && stored_index < TAB_HASHES.length
-            ? stored_index
-            : 0;
+        return stored_index < TAB_HASHES.length ? stored_index : save(DBOT_TABS.DASHBOARD);
     }
-    if (!Number.isInteger(stored_index) || stored_index < 0) return save(0);
 
-    let migrated_index = stored_index;
+    // The previous layout already had Dashboard first; Configure is inserted before it.
     if (version === 'manual-digit-trader-v1') return save(stored_index + 1);
-    if (version === 'marketpilot-v1') migrated_index = stored_index + 1;
+
+    let migrated_index = stored_index + 1;
     if (version === MARKETPILOT_LAYOUT_VERSION) {
-        if (stored_index >= TAB_HASHES.length - 2) return save(0);
+        if (stored_index >= TAB_HASHES.length - 2) return save(DBOT_TABS.DASHBOARD);
     } else {
         // Layout from before MarketPilot existed.
-        if (stored_index >= PRE_MARKETPILOT_TAB_COUNT) return save(0);
+        if (stored_index >= PRE_MARKETPILOT_TAB_COUNT) return save(DBOT_TABS.DASHBOARD);
         if (migrated_index >= DBOT_TABS.MARKETPILOT) migrated_index += 1;
     }
-    // Manual Digit Trader now sits right after MarketPilot.
-    if (migrated_index >= DBOT_TABS.MANUAL_DIGIT_TRADER) migrated_index += 1;
+
+    // Manual Digit Trader was added after MarketPilot in older layouts.
+    if (version !== MARKETPILOT_LAYOUT_VERSION && migrated_index >= DBOT_TABS.MANUAL_DIGIT_TRADER) {
+        migrated_index += 1;
+    }
     return save(migrated_index);
 };
 
