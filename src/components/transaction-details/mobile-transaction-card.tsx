@@ -9,6 +9,7 @@ import { MarketIcon } from '../market/market-icon';
 import { convertDateFormat } from '../shared';
 import Popover from '../shared_ui/popover';
 import { TradeTypeIcon } from '../trade-type/trade-type-icon';
+import Money from '../shared_ui/money/money';
 import { TTransaction } from './transaction-details.types';
 
 const PARENT_CLASS = 'transaction-details-modal-mobile';
@@ -113,7 +114,7 @@ export default function MobileTransactionCards({ transaction }: { transaction: T
                 />
             </div>
             <div className={`${PARENT_CLASS}__card__row`}>
-                <CardColumn title='Buy Price' label={Math.abs(transaction?.buy_price ?? 0).toFixed(2)} />
+                <CardColumn title='Buy Price' label={<Money amount={Math.abs(transaction?.buy_price ?? 0)} currency={transaction?.currency || 'USD'} className='' show_currency should_format />} />
                 <CardColumn
                     title='Exit Spot'
                     label={transaction?.exit_spot}
@@ -132,7 +133,7 @@ export default function MobileTransactionCards({ transaction }: { transaction: T
                                 [`${PARENT_CLASS}__card__profit--loss`]: transaction?.profit < 0,
                             })}
                         >
-                            {Math.abs(transaction?.profit ?? 0).toFixed(2)}
+                            <Money amount={Math.abs(transaction?.profit ?? 0)} currency={transaction?.currency || 'USD'} className='' show_currency should_format />
                         </div>
                     }
                     right_aligned
