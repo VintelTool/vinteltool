@@ -32,7 +32,7 @@
         bottom: 1px;
         left: 1px;
         width: calc(50% - 1px);
-        background: #a07c5b;
+        background: #ff444f;
         border-radius: 5px;
         box-shadow: 1px 2px 3px rgba(15,23,42,.24), inset 1px 1px 1px rgba(255,255,255,.35);
         transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
@@ -41,7 +41,7 @@
             content: '';
             position: absolute;
             inset: 0;
-            background: linear-gradient(135deg, #0a1f6e, #2d5be3);
+            background: #ff444f;
             border-radius: inherit;
             opacity: 0;
             transition: opacity 0.3s;
