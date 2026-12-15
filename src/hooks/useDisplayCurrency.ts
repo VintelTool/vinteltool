@@ -18,6 +18,9 @@ export const convertDisplayAmount = (
     return amount;
 };
 
+export const getEffectiveDisplayCurrency = (sourceCurrency: string, displayCurrency: TDisplayCurrency): string =>
+    ['USD', 'KES'].includes(sourceCurrency.toUpperCase()) ? displayCurrency : sourceCurrency.toUpperCase();
+
 export const formatDisplayAmount = (
     amount: number,
     sourceCurrency: string,
