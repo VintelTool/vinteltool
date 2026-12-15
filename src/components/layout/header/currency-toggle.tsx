@@ -1,4 +1,5 @@
 import useDisplayCurrency from '@/hooks/useDisplayCurrency';
+import './currency-toggle.scss';
 
 /** Small USD | KES switch for the header. The thumb slides and every balance on the site converts. */
 const CurrencyToggle = () => {
