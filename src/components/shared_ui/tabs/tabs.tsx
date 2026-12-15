@@ -76,7 +76,6 @@ const Tabs = ({
         all.forEach(item => { if (!included.has(item.originalIndex)) ordered.push(item); });
         return [...configure, ...ordered].filter(item => item.originalIndex === 0 || !hidden_tabs.includes(item.originalIndex));
     }, [children, tab_order, hidden_tabs]);
-    const activeVisibleIndex = Math.max(0, orderedChildren.findIndex(item => item.originalIndex === active_tab_index));
     const [active_line_style, updateActiveLineStyle] = React.useState({});
     const active_tab_ref = React.useRef<HTMLLIElement>(null);
     const tabs_wrapper_ref = React.useRef<HTMLUListElement>(null);
@@ -125,6 +124,7 @@ const Tabs = ({
     });
 
     const [active_tab_index, setActiveTabIndex] = React.useState(initial_index_to_show);
+    const activeVisibleIndex = Math.max(0, orderedChildren.findIndex(item => item.originalIndex === active_tab_index));
 
     React.useEffect(() => {
         if (active_tab_index >= 0 && active_index !== active_tab_index) {
