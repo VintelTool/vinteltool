@@ -1,5 +1,6 @@
 import React from 'react';
 import { formatMoney, getCurrencyDisplayCode } from '@/components/shared';
+import useDisplayCurrency, { convertDisplayAmount } from '@/hooks/useDisplayCurrency';
 
 type TMoneyProps = {
     amount: number | string;
@@ -7,7 +8,7 @@ type TMoneyProps = {
     currency: string;
     has_sign: boolean;
     should_format: boolean;
-    show_currency: boolean; // if true, append currency symbol
+    show_currency: boolean;
 };
 
 const Money = ({
@@ -18,20 +19,24 @@ const Money = ({
     should_format = true,
     show_currency = false,
 }: Partial<TMoneyProps>) => {
-    let sign = '';
-    if (Number(amount) && (Number(amount) < 0 || has_sign)) {
-        sign = Number(amount) > 0 ? '+' : '-';
-    }
-
-    // if it's formatted already then don't make any changes unless we should remove extra -/+ signs
-    const value = has_sign || should_format ? Math.abs(Number(amount)) : amount;
-    const final_amount = should_format ? formatMoney(currency, value, true, 0, 0) : value;
+    const { currency: displayCurrency, rate } = useDisplayCurrency();
+    const numericAmount = Number(amount);
+    const convertedAmount = Number.isFinite(numericAmount)
+        ? convertDisplayAmount(numericAmount, currency, displayCurrency, rate)
+        : 0;
+    const sign = numericAmount && (numericAmount < 0 || has_sign) ? (numericAmount > 0 ? '+' : '-') : '';
+    const value = has_sign || should_format ? Math.abs(convertedAmount) : convertedAmount;
+    const finalAmount = should_format
+        ? displayCurrency === currency.toUpperCase()
+            ? formatMoney(currency, value, true, 0, 0)
+            : value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+        : value;
 
     return (
         <React.Fragment>
             <span>{has_sign && sign}</span>
             <span data-testid='dt_span' className={className}>
-                {final_amount} {show_currency && getCurrencyDisplayCode(currency)}
+                {finalAmount} {show_currency && displayCurrency}
             </span>
         </React.Fragment>
     );
