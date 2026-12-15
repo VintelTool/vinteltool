@@ -1,5 +1,5 @@
 import React from 'react';
-import { formatMoney, getCurrencyDisplayCode } from '@/components/shared';
+import { formatMoney } from '@/components/shared';
 import useDisplayCurrency, { convertDisplayAmount } from '@/hooks/useDisplayCurrency';
 
 type TMoneyProps = {
