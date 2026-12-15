@@ -62,6 +62,7 @@ const TransactionDetailsDesktop = observer(() => {
                         result={statistics}
                         account={loginid ?? ''}
                         balance={balance ?? 0}
+                        currency={client?.currency ?? 'USD'}
                     />
                 </DraggableResizeWrapper>
             )}
