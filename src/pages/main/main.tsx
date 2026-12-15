@@ -46,6 +46,7 @@ import RunPanel from '../../components/run-panel';
 import ChartModal from '../chart/chart-modal';
 import Dashboard from '../dashboard';
 import Configure from '../configure';
+import { loadTabLayout, saveTabLayout } from '../configure/tab-layout';
 import RunStrategy from '../dashboard/run-strategy';
 import FreeBots from '../free-bots';
 import './main.scss';
@@ -92,6 +93,7 @@ const AppWrapper = observer(() => {
 
     // Trade type modal state
     const [tradeTypeModalState, setTradeTypeModalState] = useState(getModalState());
+    const [tabLayout, setTabLayout] = useState(() => loadTabLayout(TAB_IDS.map((_, index) => index).slice(1)));
 
     /**
      * Helper function to get modal props with enhanced type safety and clear documentation
@@ -321,6 +323,27 @@ const AppWrapper = observer(() => {
         }
     };
     // [/AI]
+    const configureTabs = [
+        { id: DBOT_TABS.DASHBOARD, label: <Localize i18n_default_text='Dashboard' />, icon: <DashboardIcon height='18px' width='18px' /> },
+        { id: DBOT_TABS.BOT_BUILDER, label: <Localize i18n_default_text='Bot Builder' />, icon: <BotBuilderIcon height='18px' width='18px' /> },
+        { id: DBOT_TABS.FREE_BOTS, label: <Localize i18n_default_text='Free Bots' />, icon: <FreeBotsIcon height='18px' width='18px' /> },
+        { id: DBOT_TABS.MARKETPILOT, label: <Localize i18n_default_text='MarketPilot' />, icon: <MarketPilotIcon height='18px' width='18px' /> },
+        { id: DBOT_TABS.MANUAL_DIGIT_TRADER, label: <Localize i18n_default_text='Manual Digit Trader' />, icon: <ManualDigitTraderIcon height='18px' width='18px' /> },
+        { id: DBOT_TABS.TRADING_VIEW, label: <Localize i18n_default_text='Trading View' />, icon: <TradingViewIcon height='18px' width='18px' /> },
+        { id: DBOT_TABS.CHART, label: <Localize i18n_default_text='Charts' />, icon: <ChartsIcon height='18px' width='18px' /> },
+        { id: DBOT_TABS.TUTORIAL, label: <Localize i18n_default_text='Tutorials' />, icon: <TutorialsIcon height='18px' width='18px' /> },
+    ];
+    const handleTabLayoutSave = (nextLayout: { order: number[]; hidden: number[] }) => {
+        const saved = saveTabLayout(configureTabs.map(tab => tab.id), nextLayout);
+        setTabLayout(saved);
+        if (tabLayout.hidden.includes(active_tab) === false && saved.hidden.includes(active_tab)) {
+            handleTabChange(DBOT_TABS.CONFIGURE);
+        }
+    };
+    React.useEffect(() => {
+        if (tabLayout.hidden.includes(active_tab)) handleTabChange(DBOT_TABS.CONFIGURE);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [tabLayout]);
     const adaptive_tab_class = classNames('main__adaptive-tab-content', {
         'main__adaptive-tab-content--drawer-open': isDesktop && is_drawer_open,
     });
@@ -337,6 +360,8 @@ const AppWrapper = observer(() => {
                         <Tabs
                             active_icon_color='var(--brand-white)'
                             active_index={active_tab}
+                            tab_order={tabLayout.order}
+                            hidden_tabs={tabLayout.hidden}
                             className='main__tabs'
                             icon_color='var(--brand-white)'
                             onTabItemClick={handleTabChange}
@@ -354,7 +379,7 @@ const AppWrapper = observer(() => {
                                 id='id-configure'
                             >
                                 <div className={adaptive_tab_class}>
-                                    <Configure />
+                                    <Configure tabs={configureTabs} layout={tabLayout} onSave={handleTabLayoutSave} />
                                 </div>
                             </div>
                             <div
