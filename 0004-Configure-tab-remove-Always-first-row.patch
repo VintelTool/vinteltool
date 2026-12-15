@@ -17,10 +17,10 @@ index 597a720..ddc2a54 100644
              transform: scale(1.02);
              box-shadow: 0 1.2rem 2.4rem rgb(16 42 113 / 25%);
          }
-
-         &--pinned {
-             border-style: dashed;
-         }
+-
+-        &--pinned {
+-            border-style: dashed;
+-        }
      }
 
      &__lead {
@@ -28,11 +28,11 @@ index 597a720..ddc2a54 100644
          overflow-wrap: anywhere;
      }
 
-     &__pin {
-         color: var(--brand-tertiary);
-         font-size: 1.2rem;
-         font-weight: 700;
-     }
+-    &__pin {
+-        color: var(--brand-tertiary);
+-        font-size: 1.2rem;
+-        font-weight: 700;
+-    }
 
 
      &__handle {
