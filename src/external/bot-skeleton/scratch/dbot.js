@@ -292,6 +292,16 @@ class DBot {
         }
     }
 
+    /** Pause strategy execution without terminating the interpreter or its contract subscriptions. */
+    pauseBot() {
+        this.interpreter?.pause?.();
+    }
+
+    /** Resume the same interpreter state and continue the strategy. */
+    resumeBot() {
+        this.interpreter?.resume?.();
+    }
+
     /**
      * Generates the code that is passed to the interpreter.
      * @param {Object} limitations Optional limitations (legacy argument)

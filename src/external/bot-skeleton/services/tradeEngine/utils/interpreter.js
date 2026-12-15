@@ -39,6 +39,7 @@ const Interpreter = () => {
     let bot = Interface($scope);
     let interpreter = {};
     let onFinish;
+    let isPaused = false;
 
     $scope.observer.register('REVERT', watchName =>
         revert(watchName === 'before' ? $scope.beforeState : $scope.duringState)
@@ -58,7 +59,8 @@ const Interpreter = () => {
     }
 
     function loop() {
-        if ($scope.stopped || !interpreter.run()) {
+        if (isPaused || $scope.stopped) return;
+        if (!interpreter.run()) {
             onFinish(interpreter.pseudoToNative(interpreter.value));
         }
     }
@@ -157,6 +159,16 @@ const Interpreter = () => {
         );
 
         js_interpreter.setProperty(scope, 'sleep', createAsync(js_interpreter, sleep));
+    }
+
+    function pause() {
+        isPaused = true;
+    }
+
+    function resume() {
+        if (!isPaused || $scope.stopped) return;
+        isPaused = false;
+        loop();
     }
 
     async function stop() {
@@ -277,7 +289,7 @@ const Interpreter = () => {
         });
     }
 
-    return { stop, run, terminateSession, bot, unsubscribeFromTicksService };
+    return { stop, run, pause, resume, terminateSession, bot, unsubscribeFromTicksService };
 };
 export default Interpreter;
 
