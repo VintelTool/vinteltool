@@ -38,7 +38,7 @@ const DashboardComponent = observer(({ handleTabChange }: TMobileIconGuide) => {
                                 className='title'
                                 as='h2'
                                 color='prominent'
-                                size={isDesktop ? 'sm' : 's'}
+                                size={isDesktop ? 'm' : 'sm'}
                                 lineHeight='xxl'
                                 weight='bold'
                             >
