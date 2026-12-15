@@ -23,6 +23,7 @@ type TCardArray = {
     id: string;
     icon: React.ReactElement;
     content: React.ReactElement;
+    description: string;
     callback: () => void;
 };
 
@@ -47,11 +48,34 @@ const Cards = observer(({ is_mobile }: TCardProps) => {
         setActiveTab(DBOT_TABS.BOT_BUILDER);
     };
 
+    // Tap ripple (all devices) and a light tilt that only runs with a mouse.
+    const addRipple = (e: React.PointerEvent<HTMLButtonElement>) => {
+        const card = e.currentTarget;
+        const rect = card.getBoundingClientRect();
+        const size = Math.max(rect.width, rect.height) * 2;
+        const dot = document.createElement('span');
+        dot.className = 'tab__dashboard__table__ripple';
+        dot.style.cssText = `width:${size}px;height:${size}px;left:${e.clientX - rect.left - size / 2}px;top:${e.clientY - rect.top - size / 2}px`;
+        card.appendChild(dot);
+        window.setTimeout(() => dot.remove(), 650);
+    };
+    const tilt = (e: React.MouseEvent<HTMLButtonElement>) => {
+        const card = e.currentTarget;
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty('--ry', `${((e.clientX - rect.left) / rect.width - 0.5) * 10}deg`);
+        card.style.setProperty('--rx', `${-((e.clientY - rect.top) / rect.height - 0.5) * 10}deg`);
+    };
+    const resetTilt = (e: React.MouseEvent<HTMLButtonElement>) => {
+        e.currentTarget.style.setProperty('--rx', '0deg');
+        e.currentTarget.style.setProperty('--ry', '0deg');
+    };
+
     const actions: TCardArray[] = [
         {
             id: 'my-computer',
             icon: <LucideIcon name='upload' height='22px' width='22px' />,
             content: <Localize i18n_default_text='My computer' />,
+            description: localize('Import a saved bot file'),
             callback: () => {
                 openFileLoader();
                 /* [AI] - Analytics event tracking removed - see migrate-docs/MONITORING_PACKAGES.md for re-implementation guide */
@@ -62,6 +86,7 @@ const Cards = observer(({ is_mobile }: TCardProps) => {
             id: 'google-drive',
             icon: <LucideIcon name='cloud-upload' height='22px' width='22px' />,
             content: <Localize i18n_default_text='Google Drive' />,
+            description: localize('Import from your Drive'),
             callback: () => {
                 openGoogleDriveDialog();
                 /* [AI] - Analytics event tracking removed - see migrate-docs/MONITORING_PACKAGES.md for re-implementation guide */
@@ -72,6 +97,7 @@ const Cards = observer(({ is_mobile }: TCardProps) => {
             id: 'bot-builder',
             icon: <LucideIcon name='workflow' height='22px' width='22px' />,
             content: <Localize i18n_default_text='Bot Builder' />,
+            description: localize('Build a bot from scratch'),
             callback: () => {
                 setActiveTab(DBOT_TABS.BOT_BUILDER);
                 /* [AI] - Analytics event tracking removed - see migrate-docs/MONITORING_PACKAGES.md for re-implementation guide */
@@ -82,11 +108,21 @@ const Cards = observer(({ is_mobile }: TCardProps) => {
             id: 'quick-strategy',
             icon: <LucideIcon name='sparkles' height='22px' width='22px' />,
             content: <Localize i18n_default_text='Quick strategy' />,
+            description: localize('Start from a ready setup'),
             callback: () => {
                 setActiveTab(DBOT_TABS.BOT_BUILDER);
                 setFormVisibility(true);
                 /* [AI] - Analytics event tracking removed - see migrate-docs/MONITORING_PACKAGES.md for re-implementation guide */
                 /* [/AI] */
+            },
+        },
+        {
+            id: 'free-bots',
+            icon: <LucideIcon name='bot' height='22px' width='22px' />,
+            content: <Localize i18n_default_text='Free Bots' />,
+            description: localize('Run ready-made bots'),
+            callback: () => {
+                setActiveTab(DBOT_TABS.FREE_BOTS);
             },
         },
     ]
@@ -96,25 +132,26 @@ const Cards = observer(({ is_mobile }: TCardProps) => {
     return (
         <div className='tab__dashboard__table'>
             <div className='tab__dashboard__table__tiles' id='tab__dashboard__table__tiles'>
-                {actions.map(({ icon, content, callback, id }) => (
+                {actions.map(({ icon, content, description, callback, id }) => (
                     <button
                         key={id}
                         type='button'
                         className='tab__dashboard__table__block'
                         id={id}
                         onClick={callback}
+                        onPointerDown={addRipple}
+                        onMouseMove={isDesktop ? tilt : undefined}
+                        onMouseLeave={isDesktop ? resetTilt : undefined}
                     >
-                        <span className='tab__dashboard__table__images' aria-hidden='true'>
-                            {icon}
-                        </span>
-                        <Text
-                            as='span'
-                            className='tab__dashboard__table__label'
-                            color='prominent'
-                            size={is_mobile ? 'xxs' : 'xs'}
-                        >
+                        <Text as='span' className='tab__dashboard__table__label' color='prominent' size={is_mobile ? 'xs' : 's'} weight='bold'>
                             {content}
                         </Text>
+                        <span className='tab__dashboard__table__images' aria-hidden='true'>{icon}</span>
+                        <span className='tab__dashboard__table__desc'>{description}</span>
+                        <span className='tab__dashboard__table__go'>
+                            <Localize i18n_default_text='Configure' />
+                            <LucideIcon name='arrow-right' height='16px' width='16px' />
+                        </span>
                     </button>
                 ))}
             </div>

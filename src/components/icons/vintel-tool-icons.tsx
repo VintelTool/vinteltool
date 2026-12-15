@@ -22,6 +22,7 @@ export type LucideIconName =
     | 'upload'
     | 'cloud-upload'
     | 'workflow'
+    | 'arrow-right'
     | 'hash';
 
 type TProps = { height?: string; width?: string; className?: string };

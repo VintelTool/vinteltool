@@ -9,14 +9,15 @@ import OnboardTourHandler from '../tutorials/dbot-tours/onboarding-tour';
 import Announcements from './announcements';
 import Cards from './cards';
 import InfoPanel from './info-panel';
+import SocialRow from './social-row';
+import TradingIdeas, { getGreeting } from './trading-ideas';
 
 type TMobileIconGuide = {
     handleTabChange: (active_number: number) => void;
 };
 
 const DashboardComponent = observer(({ handleTabChange }: TMobileIconGuide) => {
-    const { dashboard, client, google_drive } = useStore();
-    const { is_google_drive_configured } = google_drive;
+    const { dashboard, client } = useStore();
     const { active_tab, active_tour } = dashboard;
     const { isDesktop, isTablet } = useDevice();
 
@@ -41,25 +42,12 @@ const DashboardComponent = observer(({ handleTabChange }: TMobileIconGuide) => {
                                 lineHeight='xxl'
                                 weight='bold'
                             >
-                                {localize('Load or build your bot')}
+                                {getGreeting()}
                             </Text>
-                            <Text
-                                as='p'
-                                color='prominent'
-                                lineHeight='s'
-                                size={isDesktop ? 's' : 'xxs'}
-                                className='subtitle'
-                            >
-                                {is_google_drive_configured
-                                    ? localize(
-                                          'Import a bot from your computer or Google Drive, build it from scratch, or start with a quick strategy.'
-                                      )
-                                    : localize(
-                                          'Import a bot from your computer, build it from scratch, or start with a quick strategy.'
-                                      )}
-                            </Text>
+                            <TradingIdeas />
                         </div>
                         <Cards is_mobile={!isDesktop} />
+                        <SocialRow />
                     </div>
                 </div>
             </div>

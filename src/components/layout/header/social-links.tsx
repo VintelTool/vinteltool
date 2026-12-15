@@ -2,7 +2,7 @@ import { useState } from 'react';
 import './social-links.scss';
 
 // Tapping an icon opens its link in a new tab. TikTok is empty until you add the link.
-const SOCIAL_LINKS = {
+export const SOCIAL_LINKS = {
     whatsapp: 'https://wa.me/254755622770',
     telegram: 'https://t.me/vinteltool',
     tiktok: '',
@@ -10,7 +10,7 @@ const SOCIAL_LINKS = {
 };
 
 // Lucide shapes in brand colours (Lucide has no official brand logos)
-const ITEMS = [
+export const ITEMS = [
     { key: 'whatsapp', label: 'WhatsApp', color: '#25D366', paths: ['M7.9 20A9 9 0 1 0 4 16.1L2 22Z'] },
     { key: 'telegram', label: 'Telegram', color: '#229ED9', paths: ['m22 2-7 20-4-9-9-4Z', 'M22 2 11 13'] },
     {
