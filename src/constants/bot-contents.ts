@@ -12,19 +12,21 @@ export const tabs_title: TTabsTitle = Object.freeze({
 });
 
 export const DBOT_TABS: TDashboardTabIndex = Object.freeze({
-    DASHBOARD: 0,
-    BOT_BUILDER: 1,
-    FREE_BOTS: 2,
-    MARKETPILOT: 3,
-    MANUAL_DIGIT_TRADER: 4,
-    TRADING_VIEW: 5,
-    CHART: 6,
-    TUTORIAL: 7,
+    CONFIGURE: 0,
+    DASHBOARD: 1,
+    BOT_BUILDER: 2,
+    FREE_BOTS: 3,
+    MARKETPILOT: 4,
+    MANUAL_DIGIT_TRADER: 5,
+    TRADING_VIEW: 6,
+    CHART: 7,
+    TUTORIAL: 8,
 });
 
 export const MAX_STRATEGIES = 10;
 
 export const TAB_IDS = [
+    'id-configure',
     'id-dbot-dashboard',
     'id-bot-builder',
     'id-free-bots',
@@ -36,6 +38,7 @@ export const TAB_IDS = [
 ];
 
 export const TAB_HASHES = [
+    'configure',
     'dashboard',
     'bot_builder',
     'free_bots',
@@ -47,10 +50,11 @@ export const TAB_HASHES = [
 ] as const;
 
 const ACTIVE_TAB_LAYOUT_VERSION_KEY = 'active_tab_layout_version';
-const ACTIVE_TAB_LAYOUT_VERSION = 'manual-digit-trader-v1';
+const ACTIVE_TAB_LAYOUT_VERSION = 'configure-first-v1';
 const MARKETPILOT_LAYOUT_VERSION = 'marketpilot-v1';
 // Number of tabs before MarketPilot and Manual Digit Trader were added.
-const PRE_MARKETPILOT_TAB_COUNT = TAB_HASHES.length - 2;
+const PRE_CONFIGURE_TAB_COUNT = TAB_HASHES.length - 1;
+const PRE_MARKETPILOT_TAB_COUNT = PRE_CONFIGURE_TAB_COUNT - 2;
 
 export const migrateLegacyActiveTab = () => {
     const version = localStorage.getItem(ACTIVE_TAB_LAYOUT_VERSION_KEY);
@@ -75,8 +79,10 @@ export const migrateLegacyActiveTab = () => {
     if (!Number.isInteger(stored_index) || stored_index < 0) return save(0);
 
     let migrated_index = stored_index;
+    if (version === 'manual-digit-trader-v1') return save(stored_index + 1);
+    if (version === 'marketpilot-v1') migrated_index = stored_index + 1;
     if (version === MARKETPILOT_LAYOUT_VERSION) {
-        if (stored_index >= TAB_HASHES.length - 1) return save(0);
+        if (stored_index >= TAB_HASHES.length - 2) return save(0);
     } else {
         // Layout from before MarketPilot existed.
         if (stored_index >= PRE_MARKETPILOT_TAB_COUNT) return save(0);
