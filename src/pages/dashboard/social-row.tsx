@@ -2,7 +2,9 @@ import React from 'react';
 import { ITEMS, SOCIAL_LINKS } from '@/components/layout/header/social-links';
 import { localize } from '@deriv-com/translations';
 const SocialRow = () => (
-    <nav className='dashboard-social' aria-label={localize('Community links')}>
+    <div className='dashboard-social__section'>
+        <p className='dashboard-social__title'>{localize('Follow us on:')}</p>
+        <nav className='dashboard-social' aria-label={localize('Community links')}>
         {ITEMS.map(item => {
             const href = SOCIAL_LINKS[item.key];
             return (
@@ -15,6 +17,7 @@ const SocialRow = () => (
                 </a>
             );
         })}
-    </nav>
+        </nav>
+    </div>
 );
 export default SocialRow;
