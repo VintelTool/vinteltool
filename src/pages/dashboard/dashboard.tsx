@@ -6,7 +6,6 @@ import { useStore } from '@/hooks/useStore';
 import { localize } from '@deriv-com/translations';
 import { useDevice } from '@deriv-com/ui';
 import OnboardTourHandler from '../tutorials/dbot-tours/onboarding-tour';
-import Announcements from './announcements';
 import Cards from './cards';
 import InfoPanel from './info-panel';
 import SocialRow from './social-row';
@@ -17,9 +16,9 @@ type TMobileIconGuide = {
 };
 
 const DashboardComponent = observer(({ handleTabChange }: TMobileIconGuide) => {
-    const { dashboard, client } = useStore();
+    const { dashboard } = useStore();
     const { active_tab, active_tour } = dashboard;
-    const { isDesktop, isTablet } = useDevice();
+    const { isDesktop } = useDevice();
 
     return (
         <React.Fragment>
@@ -29,9 +28,6 @@ const DashboardComponent = observer(({ handleTabChange }: TMobileIconGuide) => {
                 })}
             >
                 <div className='tab__dashboard__content'>
-                    {client.is_logged_in && (
-                        <Announcements is_mobile={!isDesktop} is_tablet={isTablet} handleTabChange={handleTabChange} />
-                    )}
                     <div className='quick-panel'>
                         <div className='tab__dashboard__header'>
                             <Text
