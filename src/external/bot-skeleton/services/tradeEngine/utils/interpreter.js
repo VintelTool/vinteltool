@@ -59,8 +59,8 @@ const Interpreter = () => {
     }
 
     function loop() {
-        if (isPaused || $scope.stopped) return;
-        if (!interpreter.run()) {
+        if (isPaused) return;
+        if ($scope.stopped || !interpreter.run()) {
             onFinish(interpreter.pseudoToNative(interpreter.value));
         }
     }

@@ -90,7 +90,7 @@ const TradeAnimation = observer(({ className }: TTradeAnimation) => {
     const should_show_tooltip = !is_stop_button_visible && !is_bot_builder_tab && has_no_bots;
 
     const button_props = React.useMemo(() => {
-        if (is_stop_button_visible && !is_stop_button_disabled) {
+        if (is_stop_button_visible) {
             return {
                 id: 'db-animation__stop-button',
                 class: 'animation__stop-button',
@@ -108,7 +108,6 @@ const TradeAnimation = observer(({ className }: TTradeAnimation) => {
 
     // Fix TypeScript error by ensuring active_tab is a number
     // Use a fallback to dashboard if active_tab is undefined
-    const safeActiveTab = typeof active_tab === 'number' ? active_tab : DBOT_TABS.DASHBOARD;
 
     // Function to determine tooltip alignment based on run panel position
     const determineTooltipAlignment = (): string => {
@@ -181,7 +180,7 @@ const TradeAnimation = observer(({ className }: TTradeAnimation) => {
                 </div>
             ) : (
                 <Button
-                    is_disabled={(is_disabled && !is_unavailable_for_payment_agent) || contract_stage === 3}
+                    is_disabled={(is_disabled && !is_unavailable_for_payment_agent) || (is_stop_button_visible && is_stop_button_disabled) || contract_stage === 3}
                     className={button_props.class}
                     id={button_props.id}
                     icon={button_props.icon}

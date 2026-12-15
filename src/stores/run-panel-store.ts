@@ -387,6 +387,7 @@ export default class RunPanelStore {
     };
 
     stopMyBot = () => {
+        this.is_paused = false;
         const { summary_card, quick_strategy } = this.root_store;
         const { ui } = this.core;
         const { toggleStopBotDialog } = quick_strategy;
@@ -420,6 +421,7 @@ export default class RunPanelStore {
         const { ui } = this.core;
 
         this.onOkButtonClick = () => {
+            this.is_paused = false;
             ui.setPromptHandler(false);
             this.dbot.terminateBot();
             if (this.timer) {
