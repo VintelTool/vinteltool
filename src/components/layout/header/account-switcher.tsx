@@ -10,6 +10,7 @@ import { useApiBase } from '@/hooks/useApiBase';
 import { useLogout } from '@/hooks/useLogout';
 import { useStore } from '@/hooks/useStore';
 import { isDemoAccount } from '@/utils/account-helpers';
+import { getAuthInfo } from '@/external/deriv-core/auth/storage';
 import { Localize } from '@deriv-com/translations';
 import { TAccountSwitcher } from './common/types';
 import AccountFlag from './account-flag';
@@ -213,9 +214,9 @@ const AccountSwitcher = observer(({ activeAccount }: TAccountSwitcher) => {
                                             disabled={isResettingDemo || !rows.some(row => row.isVirtual)}
                                             onClick={async () => {
                                                 const demoAccount = rows.find(row => row.isVirtual && row.isActive) ?? rows.find(row => row.isVirtual);
-                                                const accessToken = localStorage.getItem('authToken');
+                                                const accessToken = getAuthInfo()?.access_token || localStorage.getItem('session_token');
                                                 if (!demoAccount || !accessToken) {
-                                                    setResetMessage('Unable to find the authenticated demo account. Please sign in again.');
+                                                    setResetMessage(!demoAccount ? 'No demo account is available to reset.' : 'Your Deriv session token is missing or expired. Please sign in again.');
                                                     return;
                                                 }
                                                 setIsResettingDemo(true);
