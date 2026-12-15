@@ -5,7 +5,7 @@ import { observer } from 'mobx-react-lite';
 import { getCurrencyDisplayCode, getDecimalPlaces, isProduction } from '@/components/shared';
 import brandConfig from '../../../../brand.config.json';
 import { api_base } from '@/external/bot-skeleton/services/api/api-base';
-import useDisplayCurrency from '@/hooks/useDisplayCurrency';
+import useDisplayCurrency, { convertDisplayAmount, getEffectiveDisplayCurrency } from '@/hooks/useDisplayCurrency';
 import { useApiBase } from '@/hooks/useApiBase';
 import { useLogout } from '@/hooks/useLogout';
 import { useStore } from '@/hooks/useStore';
@@ -62,11 +62,10 @@ const AccountSwitcher = observer(({ activeAccount }: TAccountSwitcher) => {
     const formatMoney = useCallback(
         (amount: number | null, currency?: string): string | null => {
             if (amount === null || !currency) return null;
-            if (displayCurrency === 'KES' && currency.toUpperCase() === 'USD') {
-                return `${(amount * rate).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} KES`;
-            }
-            const decimals = getDecimalPlaces(currency);
-            return `${amount.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals })} ${getCurrencyDisplayCode(currency)}`;
+            const effectiveCurrency = getEffectiveDisplayCurrency(currency, displayCurrency);
+            const converted = convertDisplayAmount(amount, currency, displayCurrency, rate);
+            const decimals = getDecimalPlaces(effectiveCurrency);
+            return `${converted.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals })} ${getCurrencyDisplayCode(effectiveCurrency)}`;
         },
         [displayCurrency, rate]
     );
