@@ -213,7 +213,7 @@ const AccountSwitcher = observer(({ activeAccount }: TAccountSwitcher) => {
                                             className='acc-sw__btn acc-sw__btn--block'
                                             disabled={isResettingDemo || !rows.some(row => row.isVirtual)}
                                             onClick={async () => {
-                                                const demoAccount = rows.find(row => row.isVirtual);
+                                                const demoAccount = rows.find(row => row.isVirtual && row.isActive) ?? rows.find(row => row.isVirtual);
                                                 const accessToken = localStorage.getItem('authToken');
                                                 if (!demoAccount || !accessToken) {
                                                     setResetMessage('Unable to find the authenticated demo account. Please sign in again.');
