@@ -896,7 +896,11 @@
     }
 
     &__tab {
+        display: flex;
         flex: 1;
+        align-items: center;
+        justify-content: center;
+        min-height: 64px;
         padding: 18px 0 14px;
         background: none;
         border: 0;
@@ -904,6 +908,9 @@
         color: var(--sw-muted);
         cursor: pointer;
         font: inherit;
+        font-size: 1.6rem;
+        font-weight: 700;
+        text-align: center;
 
         &--on {
             border-bottom-color: var(--sw-accent);
@@ -1155,5 +1162,11 @@
 }
 
 .acc-sw__card .fit-xs {
+    font-size: 12px;
+}
+
+.acc-sw__reset-message {
+    margin: 8px 12px 0;
+    color: var(--text-less-prominent);
     font-size: 12px;
 }
