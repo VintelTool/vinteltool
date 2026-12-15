@@ -1,0 +1,89 @@
+From cee89f011745eb9563c4bfe75eb306acf924a6b0 Mon Sep 17 00:00:00 2001
+From: Dashboard Update <noreply@example.com>
+Date: Tue, 15 Dec 2026 07:34:22 +0000
+Subject: [PATCH] Configure tab: remove the 'Configure / Always first' row
+
+---
+ src/pages/configure/configure.scss |  9 ---------
+ src/pages/configure/configure.tsx  | 13 ++-----------
+ src/pages/main/main.tsx            |  5 +----
+ 3 files changed, 3 insertions(+), 24 deletions(-)
+
+diff --git a/src/pages/configure/configure.scss b/src/pages/configure/configure.scss
+index 597a720..ddc2a54 100644
+--- a/src/pages/configure/configure.scss
++++ b/src/pages/configure/configure.scss
+@@ -51,10 +51,6 @@
+             transform: scale(1.02);
+             box-shadow: 0 1.2rem 2.4rem rgb(16 42 113 / 25%);
+         }
+
+         &--pinned {
+             border-style: dashed;
+         }
+     }
+
+     &__lead {
+@@ -76,11 +72,6 @@
+         overflow-wrap: anywhere;
+     }
+
+     &__pin {
+         color: var(--brand-tertiary);
+         font-size: 1.2rem;
+         font-weight: 700;
+     }
+
+
+     &__handle {
+         display: inline-flex;
+diff --git a/src/pages/configure/configure.tsx b/src/pages/configure/configure.tsx
+index 453b3ca..a80014a 100644
+--- a/src/pages/configure/configure.tsx
++++ b/src/pages/configure/configure.tsx
+@@ -6,9 +6,9 @@ import './configure.scss';
+
+ export type TConfigTab = { id: number; label: React.ReactNode; icon: React.ReactNode };
+
+-type TProps = { tabs: TConfigTab[]; pinned?: TConfigTab };
++type TProps = { tabs: TConfigTab[] };
+
+-const Configure = ({ tabs, pinned }: TProps) => {
++const Configure = ({ tabs }: TProps) => {
+     const ids = tabs.map(tab => tab.id);
+     const saved_layout = resolveLayout(ids, useTabLayout());
+     // Edits live in a draft and only reach the tab strip when Save is tapped.
+@@ -54,15 +54,6 @@ const Configure = ({ tabs, pinned }: TProps) => {
+             </div>
+
+             <ul className='configure__list'>
+-                {pinned && (
+-                    <li className='configure__row configure__row--pinned'>
+-                        <span className='configure__lead'>{pinned.icon}</span>
+-                        <span className='configure__name'>{pinned.label}</span>
+-                        <span className='configure__pin'>
+-                            <Localize i18n_default_text='Always first' />
+-                        </span>
+-                    </li>
+-                )}
+                 {order.map(id => {
+                     const tab = by_id.get(id);
+                     if (!tab) return null;
+diff --git a/src/pages/main/main.tsx b/src/pages/main/main.tsx
+index 17ba7c9..3fa93b0 100644
+--- a/src/pages/main/main.tsx
++++ b/src/pages/main/main.tsx
+@@ -434,10 +434,7 @@ const AppWrapper = observer(() => {
+         ),
+         content: (
+             <div className={adaptive_tab_class}>
+-                <Configure
+-                    tabs={tab_registry}
+-                    pinned={{ id: DBOT_TABS.CONFIGURE, icon: <ConfigureIcon height='18px' width='18px' />, label: <Localize i18n_default_text='Configure' /> }}
+-                />
++                <Configure tabs={tab_registry} />
+             </div>
+         ),
+     };
+-- 
+2.43.0
