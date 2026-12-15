@@ -761,3 +761,18 @@
     align-items: center;
     justify-content: center;
 }
+
+
+/* Keep the horizontally scrollable main tabs aligned to the viewport margins on every device. */
+.main__container .dc-tabs__list--main__tabs {
+    box-sizing: border-box;
+    width: 100%;
+    padding-inline: clamp(1.2rem, 2vw, 2.4rem);
+    scroll-padding-inline: clamp(1.2rem, 2vw, 2.4rem);
+    justify-content: flex-start;
+}
+
+.main__container .dc-tabs__list--main__tabs .dc-themed-scrollbars-wrapper {
+    min-width: 0;
+    width: 100%;
+}

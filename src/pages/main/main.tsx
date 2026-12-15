@@ -129,10 +129,13 @@ const AppWrapper = observer(() => {
     // App Builder embeds the bot at /bot/preview — open the bot builder there by
     // default (instead of the dashboard) when no explicit #tab hash is present.
     const is_preview_mode = window.location.pathname.includes('/preview');
+    const navigation_entry = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+    const is_page_refresh = navigation_entry?.type === 'reload';
     let tab_value: number | string = active_tab;
     const GetHashedValue = (tab: number) => {
         tab_value = location.hash?.split('#')[1];
-        if (!tab_value) return is_preview_mode ? BOT_BUILDER : tab;
+        // A fresh visit opens Dashboard; a browser refresh preserves the current tab.
+        if (!tab_value) return is_preview_mode ? BOT_BUILDER : is_page_refresh ? tab : DASHBOARD;
         const hashed_tab = hash.indexOf(String(tab_value));
         return hashed_tab >= 0 ? hashed_tab : tab;
     };

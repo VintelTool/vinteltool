@@ -308,3 +308,10 @@
     margin-inline-start: 8px;
     margin-inline-end: 12px;
 }
+
+
+/* Bring the live account balance control closer to the right viewport edge. */
+.app-header .auth-actions--account {
+    margin-inline-end: 0;
+    padding-inline-end: 0;
+}
