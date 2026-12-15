@@ -16,6 +16,8 @@ declare module 'react' {
 type TTabsProps = {
     active_icon_color?: string;
     active_index?: number;
+    tab_order?: number[];
+    hidden_tabs?: number[];
     background_color?: string;
     bottom?: boolean;
     center?: boolean;
@@ -41,6 +43,8 @@ type TTabsProps = {
 const Tabs = ({
     active_icon_color = '',
     active_index = 0,
+    tab_order,
+    hidden_tabs = [],
     background_color = '',
     bottom = false,
     center = false,
@@ -62,6 +66,17 @@ const Tabs = ({
     single_tab_has_no_label = false,
     top,
 }: TTabsProps) => {
+    const orderedChildren = React.useMemo(() => {
+        const all = React.Children.toArray(children).map((child, originalIndex) => ({ child, originalIndex }));
+        if (!tab_order) return all;
+        const configure = all.filter(item => item.originalIndex === 0);
+        const byIndex = new Map(all.map(item => [item.originalIndex, item]));
+        const ordered = tab_order.map(index => byIndex.get(index)).filter(Boolean);
+        const included = new Set([0, ...tab_order]);
+        all.forEach(item => { if (!included.has(item.originalIndex)) ordered.push(item); });
+        return [...configure, ...ordered].filter(item => item.originalIndex === 0 || !hidden_tabs.includes(item.originalIndex));
+    }, [children, tab_order, hidden_tabs]);
+    const activeVisibleIndex = Math.max(0, orderedChildren.findIndex(item => item.originalIndex === active_tab_index));
     const [active_line_style, updateActiveLineStyle] = React.useState({});
     const active_tab_ref = React.useRef<HTMLLIElement>(null);
     const tabs_wrapper_ref = React.useRef<HTMLUListElement>(null);
@@ -128,14 +143,14 @@ const Tabs = ({
 
     const onClickTabItem = (index: number) => {
         if (should_update_hash) {
-            const hash = children[index]?.props['data-hash'];
+            const hash = orderedChildren[index]?.child?.props['data-hash'];
             pushHash(hash);
         }
-        setActiveTabIndex(index);
+        setActiveTabIndex(orderedChildren[index]?.originalIndex ?? index);
         setActiveLineStyle();
     };
 
-    const valid_children = children.filter(child => child);
+    const valid_children = orderedChildren.map(item => item.child);
 
     if (is_scrollable) {
         tab_width = 'unset';
@@ -172,7 +187,7 @@ const Tabs = ({
                         is_scrollbar_hidden
                         is_bypassed={!is_scrollable}
                     >
-                        {React.Children.map(children, (child, index) => {
+                        {orderedChildren.map(({ child }, index) => {
                             if (!child) return null;
                             const { icon, label, id } = child.props;
                             const header_content = child.props['data-header-content'];
@@ -185,16 +200,16 @@ const Tabs = ({
                                     icon={icon}
                                     icon_color={icon_color}
                                     icon_size={icon_size}
-                                    is_active={index === active_tab_index}
+                                    is_active={index === activeVisibleIndex}
                                     key={label}
-                                    is_label_hidden={children.length === 1 && single_tab_has_no_label}
+                                    is_label_hidden={orderedChildren.length === 1 && single_tab_has_no_label}
                                     label={label}
                                     id={id}
                                     is_scrollable={is_scrollable}
                                     top={top}
                                     bottom={bottom}
                                     header_fit_content={header_fit_content}
-                                    active_tab_ref={index === active_tab_index ? active_tab_ref : null}
+                                    active_tab_ref={index === activeVisibleIndex ? active_tab_ref : null}
                                     header_content={header_content}
                                     onClick={() => onClickTabItem(index)}
                                     setActiveLineStyle={setActiveLineStyle}
@@ -208,7 +223,7 @@ const Tabs = ({
                                     'dc-tabs__active-line--bottom': bottom,
                                     'dc-tabs__active-line--fit-content': fit_content,
                                     'dc-tabs__active-line--header-fit-content': header_fit_content,
-                                    'dc-tabs__active-line--is-hidden': children.length === 1 && single_tab_has_no_label,
+                                    'dc-tabs__active-line--is-hidden': orderedChildren.length === 1 && single_tab_has_no_label,
                                 })}
                                 style={active_line_style}
                             />
@@ -221,13 +236,7 @@ const Tabs = ({
                     [`dc-tabs__content--${className}`]: className,
                 })}
             >
-                {React.Children.map(children, (child, index) => {
-                    if (!child) return null;
-                    if (index !== active_tab_index) {
-                        return undefined;
-                    }
-                    return child.props.children;
-                })}
+                {orderedChildren.find(item => item.originalIndex === active_tab_index)?.child?.props.children ?? orderedChildren[activeVisibleIndex]?.child?.props.children}
             </div>
         </div>
     );
