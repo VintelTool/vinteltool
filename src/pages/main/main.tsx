@@ -3,6 +3,7 @@ import React, { lazy, Suspense, useEffect, useState } from 'react';
 import classNames from 'classnames';
 import { observer } from 'mobx-react-lite';
 import { useLocation, useNavigate } from 'react-router';
+import AiScanner from '@/components/ai-scanner';
 import ChunkLoader from '@/components/loader/chunk-loader';
 import { generateOAuthURL } from '@/components/shared';
 import DesktopWrapper from '@/components/shared_ui/desktop-wrapper';
@@ -352,6 +353,7 @@ const AppWrapper = observer(() => {
     });
     return (
         <React.Fragment>
+            <AiScanner />
             <div className='main'>
                 <div
                     className={classNames('main__container', {
