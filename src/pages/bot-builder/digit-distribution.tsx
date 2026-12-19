@@ -5,7 +5,7 @@ import { api_base } from '@/external/bot-skeleton';
 import { CONNECTION_STATUS } from '@/external/bot-skeleton/services/api/observables/connection-status-stream';
 import { useApiBase } from '@/hooks/useApiBase';
 import { localize } from '@deriv-com/translations';
-import { getDigit, MARKETS } from '../manual-digit-trader/manual-digit-trader-data';
+import { DIGIT_WINDOW, getDigit, MARKETS } from '../manual-digit-trader/manual-digit-trader-data';
 import './digit-distribution.scss';
 
 // Fired by the toolbar button (workspace-group.tsx) to open/close the popup.
@@ -35,8 +35,9 @@ const pct = (n, total) => (total ? (n / total) * 100 : 0);
 const DigitDistribution = () => {
     const { connectionStatus } = useApiBase();
     const [open, setOpen] = React.useState(false);
-    const [symbol, setSymbol] = React.useState(DEFAULT_SYMBOL);
-    const [window_size, setWindowSize] = React.useState(1000);
+    const [symbol, setSymbol] = React.useState(() => readBlockSymbol() || DEFAULT_SYMBOL);
+    const [window_size, setWindowSize] = React.useState(DIGIT_WINDOW);
+    const [historyStatus, setHistoryStatus] = React.useState('loading');
     const [pos, setPos] = React.useState(null);
     const [, render] = React.useReducer(n => n + 1, 0);
     const data = React.useRef({ decimals: 2, digits: [], last_epoch: 0, prices: [] }).current;
@@ -78,6 +79,7 @@ const DigitDistribution = () => {
         data.digits = [];
         data.prices = [];
         data.last_epoch = 0;
+        setHistoryStatus('loading');
         render();
 
         const appendTick = tick => {
@@ -125,9 +127,11 @@ const DigitDistribution = () => {
                     .sort((a, b) => Number(a.epoch) - Number(b.epoch))
                     .forEach(appendTick);
                 historyLoaded = true;
+                setHistoryStatus('live');
                 render();
             } catch (error) {
                 historyLoaded = true;
+                setHistoryStatus('error');
                 pendingTicks
                     .sort((a, b) => Number(a.epoch) - Number(b.epoch))
                     .forEach(appendTick);
@@ -228,6 +232,13 @@ const DigitDistribution = () => {
                     <div className='digit-distribution__market'>
                         <small>{localize('SELECTED MARKET')}</small>
                         <b>{market?.name ?? symbol}</b>
+                        <small className='digit-distribution__status' role='status'>
+                            {historyStatus === 'loading'
+                                ? localize('Loading last 1,000 ticks...')
+                                : historyStatus === 'error'
+                                  ? localize('History unavailable · showing live ticks')
+                                  : `${digits.length.toLocaleString()} / ${window_size.toLocaleString()} ${localize('ticks analysed')} · ${localize('Live')}`}
+                        </small>
                     </div>
                     <div className='digit-distribution__price'>
                         <small>{localize('CURRENT PRICE')}</small>
