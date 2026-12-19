@@ -1,6 +1,8 @@
 import classNames from 'classnames';
 import { observer } from 'mobx-react-lite';
 import { useStore } from '@/hooks/useStore';
+import { DBOT_TABS } from '@/constants/bot-contents';
+import { TradingViewIcon } from '@/components/icons/vintel-tool-icons';
 import {
     LabelPairedArrowRotateLeftMdRegularIcon,
     LabelPairedArrowRotateRightMdRegularIcon,
@@ -20,7 +22,7 @@ import ToolbarIcon from './toolbar-icon';
 
 const WorkspaceGroup = observer(() => {
     const { dashboard, toolbar, load_modal, save_modal } = useStore();
-    const { setPreviewOnPopup, setChartModalVisibility } = dashboard;
+    const { setPreviewOnPopup, setChartModalVisibility, setActiveTab } = dashboard;
     const { has_redo_stack, has_undo_stack, onResetClick, onSortClick, onUndoClick, onZoomInOutClick } = toolbar;
     const { toggleSaveModal } = save_modal;
     const { toggleLoadModal } = load_modal;
@@ -86,23 +88,31 @@ const WorkspaceGroup = observer(() => {
                         </span>
                     }
                 />
-                {isDesktop && (
-                    <>
-                        <div className='vertical-divider' />
-                        <ToolbarIcon
-                            popover_message={localize('Charts')}
-                            icon={
-                                <span
-                                    className='toolbar__icon'
-                                    id='db-toolbar__charts-button'
-                                    onClick={() => setChartModalVisibility()}
-                                >
-                                    <LabelPairedChartLineMdRegularIcon />
-                                </span>
-                            }
-                        />
-                    </>
-                )}
+                <div className='vertical-divider' />
+                <ToolbarIcon
+                    popover_message={localize('Trading View')}
+                    icon={
+                        <span
+                            className='toolbar__icon'
+                            id='db-toolbar__trading-view-button'
+                            onClick={() => setActiveTab(DBOT_TABS.TRADING_VIEW)}
+                        >
+                            <TradingViewIcon height='20px' width='20px' />
+                        </span>
+                    }
+                />
+                <ToolbarIcon
+                    popover_message={localize('Charts')}
+                    icon={
+                        <span
+                            className='toolbar__icon'
+                            id='db-toolbar__charts-button'
+                            onClick={() => (isDesktop ? setChartModalVisibility() : setActiveTab(DBOT_TABS.CHART))}
+                        >
+                            <LabelPairedChartLineMdRegularIcon />
+                        </span>
+                    }
+                />
                 <div className='vertical-divider' />
                 <ToolbarIcon
                     popover_message={localize('Undo')}
