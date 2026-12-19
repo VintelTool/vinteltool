@@ -14,20 +14,29 @@ describe('MarketPilot strategies', () => {
         expect(() => getDigitsFromPrices([12.34], Number.NaN)).toThrow('valid pip size');
     });
 
-    it('selects the highest-ranked market only when its latest four digits are all greater than 1', () => {
+    it('selects the highest-ranked market when at least five of its latest 20 digits are 0 or 1', () => {
+        const baseline = Array(80).fill(5);
         const feeds = new Map<string, TMarketPilotFeed>([
-            ['not_qualified', { digits: [...Array(46).fill(5), 1, 9, 9, 9], prices: Array(50).fill(1) }],
-            ['qualified_lower', { digits: [...Array(46).fill(5), 2, 2, 2, 2], prices: Array(50).fill(1) }],
-            ['qualified_best', { digits: [...Array(46).fill(5), 8, 9, 7, 6], prices: Array(50).fill(1) }],
+            ['not_qualified', { digits: [...baseline, ...Array(20).fill(5)], prices: Array(100).fill(1) }],
+            ['qualified_lower', { digits: [...baseline, ...[0, 1, 2, 3, 4, ...Array(15).fill(5)]], prices: Array(100).fill(1) }],
+            ['qualified_best', { digits: [...baseline, ...[0, 1, 0, 1, 0, ...Array(15).fill(5)]], prices: Array(100).fill(1) }],
         ]);
 
         expect(pickBestMarket(feeds, MARKET_PILOT_STRATEGIES[0])).toBe('qualified_best');
     });
 
-    it('does not select a market when no latest-four-digit setup qualifies', () => {
+    it('does not select a market when fewer than five of the latest 20 digits are 0 or 1', () => {
         const feeds = new Map<string, TMarketPilotFeed>([
-            ['one_low', { digits: [...Array(46).fill(5), 2, 1, 8, 9], prices: Array(50).fill(1) }],
-            ['another_low', { digits: [...Array(46).fill(5), 0, 8, 7, 9], prices: Array(50).fill(1) }],
+            ['one_low', { digits: [...Array(80).fill(5), ...[0, 1, 2, 3, 4, ...Array(15).fill(5)]], prices: Array(100).fill(1) }],
+            ['another_low', { digits: [...Array(80).fill(5), ...[0, 1, 2, 3, 4, ...Array(15).fill(5)]], prices: Array(100).fill(1) }],
+        ]);
+
+        expect(pickBestMarket(feeds, MARKET_PILOT_STRATEGIES[0])).toBeNull();
+    });
+
+    it('requires 100 digits to compare the latest 20 with the preceding 80', () => {
+        const feeds = new Map<string, TMarketPilotFeed>([
+            ['short_history', { digits: [...Array(40).fill(5), ...Array(10).fill(0)], prices: Array(50).fill(1) }],
         ]);
 
         expect(pickBestMarket(feeds, MARKET_PILOT_STRATEGIES[0])).toBeNull();
