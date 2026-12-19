@@ -61,6 +61,8 @@ export interface IDashboardStore {
     strategy_save_type: string;
     toast_message: string;
     is_chart_modal_visible: boolean;
+    bot_builder_overlay: 'charts' | 'trading-view' | null;
+    setBotBuilderOverlay: (overlay: 'charts' | 'trading-view' | null) => void;
     setPreviewOnPopup: (is_preview_on_popup: boolean) => void;
 }
 
@@ -120,6 +122,8 @@ export default class DashboardStore implements IDashboardStore {
             setStrategySaveType: action.bound,
             setShowMobileTourDialog: action.bound,
             is_chart_modal_visible: observable,
+            bot_builder_overlay: observable,
+            setBotBuilderOverlay: action.bound,
             bot_builder_symbol: observable,
         });
         this.root_store = root_store;
@@ -205,6 +209,7 @@ export default class DashboardStore implements IDashboardStore {
     quick_strategy_tab_content = quick_strategy_content;
     filtered_tab_list = [];
     is_chart_modal_visible = false;
+    bot_builder_overlay: 'charts' | 'trading-view' | null = null;
     faq_title = '';
 
     setFaqTitle = (faq_title: string) => {
@@ -290,6 +295,10 @@ export default class DashboardStore implements IDashboardStore {
 
     setChartModalVisibility = () => {
         this.is_chart_modal_visible = !this.is_chart_modal_visible;
+    };
+
+    setBotBuilderOverlay = (overlay: 'charts' | 'trading-view' | null) => {
+        this.bot_builder_overlay = overlay;
     };
 
     setIsFileSupported = (is_file_supported: boolean) => {

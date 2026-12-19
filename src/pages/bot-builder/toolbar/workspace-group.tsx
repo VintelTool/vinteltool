@@ -1,7 +1,6 @@
 import classNames from 'classnames';
 import { observer } from 'mobx-react-lite';
 import { useStore } from '@/hooks/useStore';
-import { DBOT_TABS } from '@/constants/bot-contents';
 import { TradingViewIcon } from '@/components/icons/vintel-tool-icons';
 import {
     LabelPairedArrowRotateLeftMdRegularIcon,
@@ -15,18 +14,16 @@ import {
     LabelPairedObjectsAlignLeftMdRegularIcon,
 } from '@deriv/quill-icons/LabelPaired';
 import { localize } from '@deriv-com/translations';
-import { useDevice } from '@deriv-com/ui';
 /* [AI] - Analytics event tracking removed - see migrate-docs/MONITORING_PACKAGES.md for re-implementation guide */
 /* [/AI] */
 import ToolbarIcon from './toolbar-icon';
 
 const WorkspaceGroup = observer(() => {
     const { dashboard, toolbar, load_modal, save_modal } = useStore();
-    const { setPreviewOnPopup, setChartModalVisibility, setActiveTab } = dashboard;
+    const { setPreviewOnPopup, setBotBuilderOverlay } = dashboard;
     const { has_redo_stack, has_undo_stack, onResetClick, onSortClick, onUndoClick, onZoomInOutClick } = toolbar;
     const { toggleSaveModal } = save_modal;
     const { toggleLoadModal } = load_modal;
-    const { isDesktop } = useDevice();
 
     return (
         <div className='toolbar__wrapper'>
@@ -95,7 +92,7 @@ const WorkspaceGroup = observer(() => {
                         <span
                             className='toolbar__icon'
                             id='db-toolbar__trading-view-button'
-                            onClick={() => setActiveTab(DBOT_TABS.TRADING_VIEW)}
+                            onClick={() => setBotBuilderOverlay('trading-view')}
                         >
                             <TradingViewIcon height='20px' width='20px' />
                         </span>
@@ -107,7 +104,7 @@ const WorkspaceGroup = observer(() => {
                         <span
                             className='toolbar__icon'
                             id='db-toolbar__charts-button'
-                            onClick={() => (isDesktop ? setChartModalVisibility() : setActiveTab(DBOT_TABS.CHART))}
+                            onClick={() => setBotBuilderOverlay('charts')}
                         >
                             <LabelPairedChartLineMdRegularIcon />
                         </span>
