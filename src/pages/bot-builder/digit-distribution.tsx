@@ -5,7 +5,7 @@ import { api_base } from '@/external/bot-skeleton';
 import { CONNECTION_STATUS } from '@/external/bot-skeleton/services/api/observables/connection-status-stream';
 import { useApiBase } from '@/hooks/useApiBase';
 import { localize } from '@deriv-com/translations';
-import { getDigit, MARKETS } from '../../manual-digit-trader/manual-digit-trader-data';
+import { getDigit, MARKETS } from '../manual-digit-trader/manual-digit-trader-data';
 import './digit-distribution.scss';
 
 // Fired by the toolbar button (workspace-group.tsx) to open/close the popup.
