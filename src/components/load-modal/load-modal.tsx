@@ -54,7 +54,7 @@ const LoadModal: React.FC = observer(() => {
                 page_overlay
                 is_flex
                 renderPageFooterChildren={() =>
-                    !!loaded_local_file && tab_name === tabs_title.TAB_LOCAL ? <LocalFooter /> : null
+                    !!loaded_local_file ? <LocalFooter /> : null
                 }
             >
                 <Tabs active_index={active_index} onTabItemClick={handleTabItemClick} top>
