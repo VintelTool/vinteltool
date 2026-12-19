@@ -45,12 +45,13 @@ export const MARKET_PILOT_STRATEGIES: TMarketPilotStrategy[] = [
         id: 1,
         name: 'Low Digit Reversal',
         description:
-            'Only qualifies markets whose latest four digits are all greater than 1, then ranks qualifying markets by the sum of those four digits and immediately selects the highest-ranked Over 1 setup. Recovery reverses a recent parity streak.',
-        meta: 'Initial: Over 1 (latest 4 digits all > 1) | Recovery: parity reversal',
+            'Requires at least five 0 or 1 digits in the latest 20, compares that low-digit frequency with the preceding 80 digits, and ranks qualifying markets by the recent-versus-baseline difference before selecting the highest-ranked Over 1 setup. This filter is experimental and does not predict the next digit.',
+        meta: 'Initial: Over 1 (at least 5 low digits in latest 20; compare with prior 80)',
         initial: OVER_ONE,
-        qualifies: digits => digits.length >= 4 && digits.slice(-4).every(digit => digit > 1),
+        qualifies: digits => digits.length >= 100 && digits.slice(-20).filter(low).length >= 5,
         select_top_ranked: true,
-        score: (_all_digits, recent_digits) => recent_digits.slice(-4).reduce((total, digit) => total + digit, 0),
+        score: (all_digits, recent_digits) =>
+            share(recent_digits.slice(-20), low) - share(all_digits.slice(0, -20), low),
         recovery: context => parity(share(context.digits.slice(-5), even) < 0.5),
     },
     {
