@@ -17,6 +17,8 @@ export type TMarketPilotStrategy = {
     meta: string;
     initial: TMarketPilotContract;
     score: (all_digits: number[], recent_digits: number[], prices: number[]) => number;
+    qualifies?: (digits: number[]) => boolean;
+    select_top_ranked?: boolean;
     recovery: (context: TMarketPilotContext, state: { alternate: boolean }) => TMarketPilotContract;
 };
 
@@ -43,10 +45,12 @@ export const MARKET_PILOT_STRATEGIES: TMarketPilotStrategy[] = [
         id: 1,
         name: 'Low Digit Reversal',
         description:
-            'Ranks markets by recent low digits and their 100-tick context, selecting the strongest Over 1 setup. Recovery reverses a recent parity streak.',
-        meta: 'Initial: Over 1 | Recovery: parity reversal',
+            'Only qualifies markets whose latest four digits are all greater than 1, then ranks qualifying markets by the sum of those four digits and immediately selects the highest-ranked Over 1 setup. Recovery reverses a recent parity streak.',
+        meta: 'Initial: Over 1 (latest 4 digits all > 1) | Recovery: parity reversal',
         initial: OVER_ONE,
-        score: (all_digits, recent_digits) => share(recent_digits.slice(-10), low) - share(all_digits, low),
+        qualifies: digits => digits.length >= 4 && digits.slice(-4).every(digit => digit > 1),
+        select_top_ranked: true,
+        score: (_all_digits, recent_digits) => recent_digits.slice(-4).reduce((total, digit) => total + digit, 0),
         recovery: context => parity(share(context.digits.slice(-5), even) < 0.5),
     },
     {
@@ -122,6 +126,7 @@ export const pickBestMarket = (
 ): string | null => {
     const ranked = Array.from(feeds.entries())
         .filter(([, feed]) => feed.digits.length >= 50)
+        .filter(([, feed]) => !strategy.qualifies || strategy.qualifies(feed.digits))
         .map(([symbol, feed]) => ({
             symbol,
             score: strategy.score(feed.digits, feed.digits, feed.prices),
@@ -129,7 +134,7 @@ export const pickBestMarket = (
         .sort((left, right) => right.score - left.score);
 
     if (!ranked.length) return null;
-    if (ranked.length === 1) return ranked[0].symbol;
+    if (ranked.length === 1 || strategy.select_top_ranked) return ranked[0].symbol;
 
     const median_score = ranked[ranked.length >> 1].score;
     return ranked[0].score - median_score >= minimum_edge ? ranked[0].symbol : null;
