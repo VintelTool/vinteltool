@@ -45,8 +45,8 @@ const LocalComponent = observer(() => {
                     <div className='load-strategy__title'>
                         <Localize i18n_default_text='Preview' />
                     </div>
-                    <div className='load-strategy__preview-workspace'>
-                        <div id='load-strategy__blockly-container' style={{ height: '100%' }}>
+                    <div className='load-strategy__preview-workspace' style={{ width: '100%', minWidth: 0 }}>
+                        <div id='load-strategy__blockly-container' style={{ height: '100%', width: '100%', minWidth: 0 }}>
                             <div className='load-strategy__local-preview-close'>
                                 <LegacyClose1pxIcon
                                     onClick={() => {
