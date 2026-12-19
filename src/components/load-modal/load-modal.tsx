@@ -52,6 +52,10 @@ const LoadModal: React.FC = observer(() => {
                 }}
                 height_offset='80px'
                 page_overlay
+                is_flex
+                renderPageFooterChildren={() =>
+                    !!loaded_local_file && tab_name === tabs_title.TAB_LOCAL ? <LocalFooter /> : null
+                }
             >
                 <Tabs active_index={active_index} onTabItemClick={handleTabItemClick} top>
                     <div label={localize('Local')}>
