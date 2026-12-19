@@ -1,0 +1,275 @@
+.digit-distribution {
+    position: fixed;
+    top: 34vh;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 40;
+    width: min(calc(100vw - 24px), 68rem);
+    overflow: hidden;
+    border-radius: 10px;
+    background: #f4f6fb;
+    color: #1d2330;
+    box-shadow: 0 8px 30px rgba(10, 20, 50, 0.35);
+
+    &__header {
+        display: flex;
+        align-items: center;
+        gap: 1.2rem;
+        padding: 1.2rem 1.4rem;
+        color: #fff;
+        background: #1b2036;
+        cursor: grab;
+        touch-action: none;
+        user-select: none;
+
+        h3 {
+            flex: 1;
+            margin: 0;
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+    }
+
+    &__ticks {
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+        padding: 0.4rem 0.4rem 0.4rem 1.2rem;
+        border-radius: 8px;
+        background: #2c3350;
+
+        span {
+            font-size: 1rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            color: #9aa3bf;
+        }
+
+        select {
+            padding: 0.5rem 0.8rem;
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #fff;
+            border: 0;
+            border-radius: 6px;
+            background: #3a4260;
+        }
+    }
+
+    &__close {
+        display: grid;
+        place-items: center;
+        width: 3.6rem;
+        height: 3.6rem;
+        border: 0;
+        border-radius: 8px;
+        background: #3a4260;
+        cursor: pointer;
+
+        svg {
+            width: 2rem;
+            height: 2rem;
+            fill: none;
+            stroke: #fff;
+            stroke-width: 2.4;
+            stroke-linecap: round;
+        }
+    }
+
+    &__body {
+        display: grid;
+        gap: 1rem;
+        padding: 1rem;
+    }
+
+    &__top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+    }
+
+    &__market,
+    &__price {
+        display: grid;
+        gap: 0.2rem;
+
+        small {
+            font-size: 0.9rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            color: #6b7388;
+        }
+
+        b {
+            font-size: 1.7rem;
+        }
+    }
+
+    &__market {
+        flex: 1;
+        padding: 0.8rem 1.2rem;
+        border: 1px solid #e1e5ee;
+        border-radius: 8px;
+        background: #fff;
+    }
+
+    &__price {
+        text-align: end;
+
+        b {
+            font-size: 1.6rem;
+            color: #1d2330;
+        }
+
+        i {
+            font-size: 2.8rem;
+            font-style: normal;
+            color: #1d4ed8;
+        }
+    }
+
+    &__rings {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        justify-items: center;
+        gap: 0.8rem 0;
+        padding: 0.4rem 0;
+    }
+
+    &__ring {
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: 4.8rem;
+        height: 4.8rem;
+        border-radius: 50%;
+        background: #fff;
+        box-shadow: 0 1px 4px rgba(20, 30, 60, 0.25);
+
+        svg {
+            position: absolute;
+            inset: 0;
+            transform: rotate(-90deg);
+
+            circle {
+                fill: none;
+                stroke-width: 3;
+                stroke-linecap: round;
+
+                &.is-most {
+                    stroke: #1fb5a5;
+                }
+
+                &.is-least {
+                    stroke: #e5384f;
+                }
+            }
+        }
+
+        span {
+            position: relative;
+            display: grid;
+            justify-items: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+            line-height: 1.1;
+
+            i {
+                font-size: 0.9rem;
+                font-style: normal;
+                font-weight: 600;
+                color: #6b7388;
+            }
+        }
+
+        &.is-current {
+            color: #fff;
+            background: #1e2347;
+            box-shadow: 0 0 0 3px rgba(30, 35, 71, 0.25);
+
+            span i {
+                color: #cfd5ee;
+            }
+
+            &::after {
+                content: '';
+                position: absolute;
+                bottom: -0.9rem;
+                border: 0.5rem solid transparent;
+                border-top-color: #e5384f;
+            }
+        }
+    }
+
+    &__pattern {
+        display: grid;
+        grid-template-columns: repeat(10, 1fr);
+        gap: 0.4rem;
+        padding: 0.6rem;
+        border: 1px solid #e1e5ee;
+        border-radius: 8px;
+        background: #fff;
+
+        div {
+            padding: 0.3rem 0;
+            font-size: 1.1rem;
+            font-weight: 700;
+            text-align: center;
+            border: 1px solid;
+            border-radius: 6px;
+
+            &.is-even {
+                color: #1b7a3e;
+                background: #dff5e6;
+                border-color: #8bd4a3;
+            }
+
+            &.is-odd {
+                color: #c62839;
+                background: #fde2e4;
+                border-color: #f09aa3;
+            }
+
+            &.is-latest {
+                border-width: 2px;
+            }
+        }
+    }
+
+    &__bar {
+        padding: 0.6rem 1rem 0.8rem;
+        border: 1px solid #e1e5ee;
+        border-radius: 8px;
+        background: #fff;
+
+        &-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.4rem;
+            font-size: 1rem;
+
+            .is-left {
+                color: #1b7a3e;
+            }
+
+            .is-right {
+                color: #c62839;
+            }
+        }
+
+        &-track {
+            height: 0.7rem;
+            overflow: hidden;
+            border-radius: 4px;
+            background: linear-gradient(90deg, #f0583a, #e5384f);
+
+            span {
+                display: block;
+                height: 100%;
+                background: #14b8a6;
+                transition: width 0.3s ease;
+            }
+        }
+    }
+}

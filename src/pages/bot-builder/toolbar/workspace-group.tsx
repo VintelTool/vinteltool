@@ -17,6 +17,7 @@ import { localize } from '@deriv-com/translations';
 /* [AI] - Analytics event tracking removed - see migrate-docs/MONITORING_PACKAGES.md for re-implementation guide */
 /* [/AI] */
 import ToolbarIcon from './toolbar-icon';
+import DigitDistributionButton from './digit-distribution-button';
 
 const WorkspaceGroup = observer(() => {
     const { dashboard, toolbar, load_modal, save_modal } = useStore();
@@ -85,6 +86,7 @@ const WorkspaceGroup = observer(() => {
                         </span>
                     }
                 />
+                <DigitDistributionButton />
                 <div className='vertical-divider' />
                 <ToolbarIcon
                     popover_message={localize('Trading View')}
