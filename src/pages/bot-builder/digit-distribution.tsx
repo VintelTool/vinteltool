@@ -73,19 +73,30 @@ const DigitDistribution = () => {
         if (!open || !api || connectionStatus !== CONNECTION_STATUS.OPENED) return undefined;
         let active = true;
         let sub_id = '';
+        let historyLoaded = false;
+        const pendingTicks = [];
         data.digits = [];
         data.prices = [];
         data.last_epoch = 0;
         render();
 
+        const appendTick = tick => {
+            const { epoch, quote, pip_size } = tick;
+            if (Number(epoch) <= data.last_epoch) return;
+            data.last_epoch = Number(epoch);
+            if (typeof pip_size === 'number') data.decimals = pip_size;
+            const price = Number(quote);
+            data.prices = [...data.prices, price].slice(-window_size - 1);
+            data.digits = [...data.digits, getDigit(price, data.decimals)].slice(-window_size);
+        };
+
         const subscription = api.onMessage().subscribe(({ data: msg }) => {
             if (!active || msg?.msg_type !== 'tick' || msg.tick?.symbol !== symbol) return;
-            const { epoch, quote, pip_size } = msg.tick;
-            if (epoch <= data.last_epoch) return;
-            data.last_epoch = epoch;
-            if (typeof pip_size === 'number') data.decimals = pip_size;
-            data.prices = [...data.prices, Number(quote)].slice(-window_size - 1);
-            data.digits = [...data.digits, getDigit(Number(quote), data.decimals)].slice(-window_size);
+            if (!historyLoaded) {
+                pendingTicks.push(msg.tick);
+                return;
+            }
+            appendTick(msg.tick);
             render();
         });
 
@@ -108,10 +119,19 @@ const DigitDistribution = () => {
                 const times = res.history?.times ?? [];
                 data.prices = prices.slice(-window_size - 1);
                 data.digits = prices.map(p => getDigit(p, data.decimals)).slice(-window_size);
-                data.last_epoch = Math.max(data.last_epoch, Number(times[times.length - 1]) || 0);
+                data.last_epoch = Number(times[times.length - 1]) || 0;
+                // Apply ticks received while history was loading, in chronological order.
+                pendingTicks
+                    .sort((a, b) => Number(a.epoch) - Number(b.epoch))
+                    .forEach(appendTick);
+                historyLoaded = true;
                 render();
             } catch (error) {
-                // Stays empty until the connection recovers.
+                historyLoaded = true;
+                pendingTicks
+                    .sort((a, b) => Number(a.epoch) - Number(b.epoch))
+                    .forEach(appendTick);
+                render();
             }
         })();
 
