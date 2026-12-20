@@ -17,10 +17,11 @@ export const DBOT_TABS: TDashboardTabIndex = Object.freeze({
     BOT_BUILDER: 2,
     FREE_BOTS: 3,
     MARKETPILOT: 4,
-    MANUAL_DIGIT_TRADER: 5,
-    TRADING_VIEW: 6,
-    CHART: 7,
-    TUTORIAL: 8,
+    BULK_TRADER: 5,
+    MANUAL_DIGIT_TRADER: 6,
+    TRADING_VIEW: 7,
+    CHART: 8,
+    TUTORIAL: 9,
 });
 
 export const MAX_STRATEGIES = 10;
@@ -31,6 +32,7 @@ export const TAB_IDS = [
     'id-bot-builder',
     'id-free-bots',
     'id-marketpilot',
+    'id-bulk-trader',
     'id-manual-digit-trader',
     'id-trading-view',
     'id-charts',
@@ -43,6 +45,7 @@ export const TAB_HASHES = [
     'bot_builder',
     'free_bots',
     'marketpilot',
+    'bulk_trader',
     'manual_digit_trader',
     'trading_view',
     'chart',
@@ -50,10 +53,10 @@ export const TAB_HASHES = [
 ] as const;
 
 const ACTIVE_TAB_LAYOUT_VERSION_KEY = 'active_tab_layout_version';
-const ACTIVE_TAB_LAYOUT_VERSION = 'configure-first-v1';
+const ACTIVE_TAB_LAYOUT_VERSION = 'bulk-trader-v1';
 const MARKETPILOT_LAYOUT_VERSION = 'marketpilot-v1';
 // Number of tabs before MarketPilot and Manual Digit Trader were added.
-const PRE_CONFIGURE_TAB_COUNT = TAB_HASHES.length - 1;
+const PRE_CONFIGURE_TAB_COUNT = TAB_HASHES.length - 2;
 const PRE_MARKETPILOT_TAB_COUNT = PRE_CONFIGURE_TAB_COUNT - 2;
 
 export const migrateLegacyActiveTab = () => {
@@ -76,20 +79,29 @@ export const migrateLegacyActiveTab = () => {
         return stored_index < TAB_HASHES.length ? stored_index : save(DBOT_TABS.DASHBOARD);
     }
 
-    // The previous layout already had Dashboard first; Configure is inserted before it.
-    if (version === 'manual-digit-trader-v1') return save(stored_index + 1);
+    // Preserve the selected page for users upgrading from the previous tab layout.
+    if (version === 'configure-first-v1') {
+        return save(stored_index >= DBOT_TABS.BULK_TRADER ? stored_index + 1 : stored_index);
+    }
+
+    // The older layout had Dashboard first; Configure was then inserted before it.
+    if (version === 'manual-digit-trader-v1') {
+        const with_configure = stored_index + 1;
+        return save(with_configure >= DBOT_TABS.BULK_TRADER ? with_configure + 1 : with_configure);
+    }
 
     let migrated_index = stored_index + 1;
     if (version === MARKETPILOT_LAYOUT_VERSION) {
-        if (stored_index >= TAB_HASHES.length - 2) return save(DBOT_TABS.DASHBOARD);
+        if (stored_index >= PRE_CONFIGURE_TAB_COUNT - 1) return save(DBOT_TABS.DASHBOARD);
     } else {
         // Layout from before MarketPilot existed.
         if (stored_index >= PRE_MARKETPILOT_TAB_COUNT) return save(DBOT_TABS.DASHBOARD);
         if (migrated_index >= DBOT_TABS.MARKETPILOT) migrated_index += 1;
+        if (migrated_index >= DBOT_TABS.BULK_TRADER) migrated_index += 1;
     }
 
-    // Manual Digit Trader was added after MarketPilot in older layouts.
-    if (version !== MARKETPILOT_LAYOUT_VERSION && migrated_index >= DBOT_TABS.MANUAL_DIGIT_TRADER) {
+    // Bulk Trader is inserted after MarketPilot in the current layout.
+    if (version === MARKETPILOT_LAYOUT_VERSION && migrated_index >= DBOT_TABS.BULK_TRADER) {
         migrated_index += 1;
     }
     return save(migrated_index);

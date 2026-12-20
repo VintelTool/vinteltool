@@ -68,6 +68,7 @@ export const DashboardIcon = (p: TProps) => <LucideIcon {...p} name='house' />;
 export const BotBuilderIcon = (p: TProps) => <LucideIcon {...p} name='cog' />;
 export const FreeBotsIcon = (p: TProps) => <LucideIcon {...p} name='bot' />;
 export const MarketPilotIcon = (p: TProps) => <LucideIcon {...p} name='activity' />;
+export const BulkTraderIcon = (p: TProps) => <LucideIcon {...p} name='workflow' />;
 export const ManualDigitTraderIcon = (p: TProps) => <LucideIcon {...p} name='hash' />;
 export const QuickStrategyIcon = (p: TProps) => <LucideIcon {...p} name='zap' />;
 export const ChartsIcon = (p: TProps) => <LucideIcon {...p} name='chart-line' />;

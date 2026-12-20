@@ -14,6 +14,7 @@ import TradeTypeConfirmationModal from '@/components/trade-type-confirmation-mod
 import TradingViewComponent from '@/components/trading-view-chart/trading-view';
 import {
     BotBuilderIcon,
+    BulkTraderIcon,
     ChartsIcon,
     DashboardIcon,
     FreeBotsIcon,
@@ -54,6 +55,7 @@ import './main.scss';
 
 const ChartWrapper = lazy(() => import('../chart/chart-wrapper'));
 const MarketPilot = lazy(() => import('../market-pilot'));
+const BulkTrader = lazy(() => import('../bulk-trader/bulk-trader'));
 const ManualDigitTrader = lazy(() => import('../manual-digit-trader'));
 const Tutorial = lazy(() => import('../tutorials'));
 
@@ -332,6 +334,7 @@ const AppWrapper = observer(() => {
         { id: DBOT_TABS.BOT_BUILDER, label: <Localize i18n_default_text='Bot Builder' />, icon: <BotBuilderIcon height='18px' width='18px' /> },
         { id: DBOT_TABS.FREE_BOTS, label: <Localize i18n_default_text='Free Bots' />, icon: <FreeBotsIcon height='18px' width='18px' /> },
         { id: DBOT_TABS.MARKETPILOT, label: <Localize i18n_default_text='MarketPilot' />, icon: <MarketPilotIcon height='18px' width='18px' /> },
+        { id: DBOT_TABS.BULK_TRADER, label: <Localize i18n_default_text='Bulk Trader' />, icon: <BulkTraderIcon height='18px' width='18px' /> },
         { id: DBOT_TABS.MANUAL_DIGIT_TRADER, label: <Localize i18n_default_text='Manual Digit Trader' />, icon: <ManualDigitTraderIcon height='18px' width='18px' /> },
         { id: DBOT_TABS.TRADING_VIEW, label: <Localize i18n_default_text='Trading View' />, icon: <TradingViewIcon height='18px' width='18px' /> },
         { id: DBOT_TABS.CHART, label: <Localize i18n_default_text='Charts' />, icon: <ChartsIcon height='18px' width='18px' /> },
@@ -436,6 +439,23 @@ const AppWrapper = observer(() => {
                                         }
                                     >
                                         <MarketPilot />
+                                    </Suspense>
+                                </div>
+                            </div>
+                            <div
+                                label={
+                                    <>
+                                        <BulkTraderIcon height='18px' width='18px' />
+                                        <Localize i18n_default_text='Bulk Trader' />
+                                    </>
+                                }
+                                id='id-bulk-trader'
+                            >
+                                <div className={adaptive_tab_class}>
+                                    <Suspense
+                                        fallback={<ChunkLoader message={localize('Please wait, loading Bulk Trader...')} />}
+                                    >
+                                        <BulkTrader />
                                     </Suspense>
                                 </div>
                             </div>

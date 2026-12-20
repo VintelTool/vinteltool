@@ -18,7 +18,21 @@ export const resolveLayout = (tabIds: number[], saved?: Partial<TTabLayout> | nu
 export const loadTabLayout = (tabIds: number[]): TTabLayout => {
     try {
         const raw = window.localStorage.getItem(TAB_LAYOUT_STORAGE_KEY);
-        return resolveLayout(tabIds, raw ? JSON.parse(raw) : null);
+        const saved = raw ? JSON.parse(raw) : null;
+
+        // Migrate saved layouts from before Bulk Trader was inserted at position 5.
+        if (saved && Array.isArray(saved.order) && tabIds.includes(9) && !saved.order.includes(9)) {
+            const shiftLegacyId = (id: number) => (id >= 5 ? id + 1 : id);
+            const order = saved.order.map(shiftLegacyId);
+            const marketPilotIndex = order.indexOf(4);
+            order.splice(marketPilotIndex >= 0 ? marketPilotIndex + 1 : order.length, 0, 5);
+            const hidden = Array.isArray(saved.hidden) ? saved.hidden.map(shiftLegacyId) : [];
+            const migrated = resolveLayout(tabIds, { order, hidden });
+            window.localStorage.setItem(TAB_LAYOUT_STORAGE_KEY, JSON.stringify(migrated));
+            return migrated;
+        }
+
+        return resolveLayout(tabIds, saved);
     } catch {
         return resolveLayout(tabIds);
     }
