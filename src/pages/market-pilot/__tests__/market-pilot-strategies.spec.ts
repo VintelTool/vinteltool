@@ -27,7 +27,7 @@ describe('MarketPilot strategies', () => {
     });
 
     it('does not select a market unless low digits are rarer in the latest 20 than the preceding 80', () => {
-        const baseline = [...Array(10).fill(0), ...Array(70).fill(5)];
+        const baseline = [...Array(8).fill(0), ...Array(72).fill(5)];
         const feeds = new Map<string, TMarketPilotFeed>([
             ['same_frequency', { digits: [...baseline, ...[0, 1, ...Array(18).fill(5)],], prices: Array(100).fill(1) }],
             ['more_low_digits', { digits: [...baseline, ...[0, 1, 0, 1, 0, ...Array(15).fill(5)]], prices: Array(100).fill(1) }],
