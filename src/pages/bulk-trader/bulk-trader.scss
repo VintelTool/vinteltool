@@ -23,6 +23,7 @@
 }
 .bt__card h3 { margin: 0 0 10px; font-size: 16px; }
 .bt__analysis { grid-row: auto; }
+.bt__grid > section:nth-child(2) { width: 100%; max-width: 640px; }
 .bt__market { position: relative; display: block; min-width: 0; }
 .bt__market-button {
     display: flex;
