@@ -104,20 +104,38 @@ const DigitDistribution = () => {
 
         (async () => {
             try {
-                const res = await request({
-                    count: window_size,
-                    end: 'latest',
-                    style: 'ticks',
-                    subscribe: 1,
-                    ticks_history: symbol,
-                });
+                // Match Manual Digit Trader: fetch the selected number of historical ticks
+                // first, then keep the same market updated from the live tick stream.
+                let res;
+                try {
+                    res = await request({
+                        count: window_size,
+                        end: 'latest',
+                        style: 'ticks',
+                        subscribe: 1,
+                        ticks_history: symbol,
+                    });
+                } catch (combinedError) {
+                    // Some socket/API states reject a history request when history and
+                    // subscription are combined. Recover by separating the two requests.
+                    res = await request({
+                        count: window_size,
+                        end: 'latest',
+                        style: 'ticks',
+                        ticks_history: symbol,
+                    });
+                    if (!active) return;
+                    const live = await request({ ticks: symbol, subscribe: 1 });
+                    if (live.subscription?.id) sub_id = live.subscription.id;
+                }
                 if (!active) {
                     if (res.subscription?.id) request({ forget: res.subscription.id }).catch(() => {});
+                    if (sub_id) request({ forget: sub_id }).catch(() => {});
                     return;
                 }
-                sub_id = res.subscription?.id ?? '';
+                if (res.subscription?.id) sub_id = res.subscription.id;
                 data.decimals = typeof res.pip_size === 'number' ? res.pip_size : data.decimals;
-                const prices = (res.history?.prices ?? []).map(Number);
+                const prices = (res.history?.prices ?? []).map(Number).filter(Number.isFinite);
                 const times = res.history?.times ?? [];
                 data.prices = prices.slice(-window_size - 1);
                 data.digits = prices.map(p => getDigit(p, data.decimals)).slice(-window_size);
@@ -234,7 +252,7 @@ const DigitDistribution = () => {
                         <b>{market?.name ?? symbol}</b>
                         <small className='digit-distribution__status' role='status'>
                             {historyStatus === 'loading'
-                                ? localize('Loading last 1,000 ticks...')
+                                ? `${localize('Loading last')} ${window_size.toLocaleString()} ${localize('ticks...')}`
                                 : historyStatus === 'error'
                                   ? localize('History unavailable · showing live ticks')
                                   : `${digits.length.toLocaleString()} / ${window_size.toLocaleString()} ${localize('ticks analysed')} · ${localize('Live')}`}
