@@ -1,269 +1,367 @@
+// Colours come from the app theme variables, so light and dark themes (and the phone theme) follow automatically.
 .bulk-trader {
-    width: 100%;
-    min-width: 0;
-    padding: 12px;
-    color: var(--text-general, #1d2330);
     box-sizing: border-box;
-}
-.bulk-trader * { box-sizing: border-box; }
-.bt__grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    align-content: start;
-    gap: 12px;
     width: 100%;
-    min-width: 0;
-}
-.bt__card {
-    min-width: 0;
-    padding: 12px;
-    border: 1px solid var(--border-normal, #d6d9e0);
-    border-radius: 8px;
-    background: var(--general-main-1, #fff);
-}
-.bt__card h3 { margin: 0 0 10px; font-size: 16px; }
-.bt__analysis { grid-row: auto; }
-.bt__grid > section:nth-child(2) { width: 100%; max-width: 640px; }
-.bt__market { position: relative; display: block; min-width: 0; }
-.bt__market-button {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    width: 100%;
-    min-width: 0;
-    padding: 0;
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-    color: inherit;
-    text-align: left;
-    cursor: pointer;
-    font-family: inherit;
-}
-.bt__market-button:disabled { cursor: not-allowed; opacity: .65; }
-.bt__market-icon {
-    position: relative;
-    display: grid;
-    place-items: center;
-    flex: none;
-    width: 30px;
-    height: 30px;
-}
-.bt__market-icon i {
-    position: absolute;
-    bottom: -4px;
-    color: #1fb5a5;
-    font-size: 8px;
-    font-style: normal;
-    font-weight: 700;
-}
-.bt__market-name {
-    flex: 1;
-    min-width: 0;
-    font-size: 15px;
-    font-weight: 600;
-    overflow-wrap: anywhere;
-}
-.bt__chevron {
-    flex: none;
-    width: 20px;
-    height: 20px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2;
-    transition: transform .2s ease;
-}
-.bt__chevron.is-open { transform: rotate(180deg); }
-.bt__quote {
-    display: flex;
-    flex: none;
-    align-items: center;
-    margin-inline-start: auto;
-    font-size: 20px;
-    font-weight: 700;
-    color: #1fb5a5;
-    white-space: nowrap;
-}
-.bt__quote em { color: #e5384f; font-style: normal; }
-.bt__menu {
-    position: absolute;
-    z-index: 20;
-    top: calc(100% + 8px);
-    left: 0;
-    right: 0;
-    max-height: 260px;
-    overflow: auto;
-    border: 1px solid var(--border-normal, #d6d9e0);
-    border-radius: 8px;
-    background: var(--general-main-1, #fff);
-    box-shadow: 0 6px 20px rgba(10,20,50,.3);
-}
-.bt__menu-item {
-    display: block;
-    width: 100%;
-    padding: 10px 14px;
-    border: 0;
-    border-bottom: 1px solid var(--border-normal, #d6d9e0);
-    background: transparent;
-    color: inherit;
-    text-align: left;
-    font: inherit;
-    cursor: pointer;
-}
-.bt__menu-item.is-active { color: #1fb5a5; font-weight: 700; }
-.bt__head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin: 12px 0 10px;
-}
-.bt__head h3 { margin: 0; font-size: 16px; }
-.bt__ticks {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: .08em;
-}
-.bt__ticks span { color: var(--text-less-prominent, #6b7388); }
-.bt__ticks select {
-    width: auto;
-    height: 30px;
-    padding: 0 8px;
-    border: 1px solid var(--border-normal, #d6d9e0);
-    border-radius: 6px;
-    background: var(--general-section-1, #f4f6fa);
-    color: inherit;
-    font-weight: 700;
-}
-.bt__rings {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    justify-items: center;
-    gap: 16px 0;
-    padding-bottom: 14px;
-}
-.bt__ring {
-    position: relative;
-    display: grid;
-    place-items: center;
-    width: 46px;
-    height: 46px;
-    min-height: 46px;
-    border: 1px solid var(--border-normal, #d6d9e0);
-    border-radius: 50%;
-    background: var(--general-main-1, #fff);
-    color: inherit;
-    box-shadow: 0 1px 4px rgba(20,30,60,.25);
-}
-.bt__ring svg {
-    position: absolute;
-    inset: 0;
-    width: 100%;
+    max-width: 120rem;
     height: 100%;
-    transform: rotate(-90deg);
-    fill: none;
-    stroke-width: 3;
-    opacity: 1;
-}
-.bt__ring svg circle { fill: none; stroke-width: 3; stroke-linecap: round; }
-.bt__ring svg circle.is-most { stroke: #1fb5a5; }
-.bt__ring svg circle.is-least { stroke: #e5384f; }
-.bt__ring span {
-    position: relative;
-    display: grid;
-    justify-items: center;
-    font-size: 15px;
-    font-weight: 700;
-    line-height: 1.05;
-}
-.bt__ring i {
-    color: var(--text-less-prominent, #6b7388);
-    font-size: 9px;
-    font-style: normal;
-    font-weight: 600;
-}
-.bt__ring.is-current {
-    border-color: #1fb5a5;
-    background: #1e2347;
-    color: #fff;
-    box-shadow: 0 0 0 3px rgba(31,181,165,.35);
-}
-.bt__ring.is-current i { color: #cfd5ee; }
-.bt__ring.is-current::after {
-    position: absolute;
-    bottom: -12px;
-    border: 6px solid transparent;
-    border-top: 0;
-    border-bottom: 8px solid #e5384f;
-    content: '';
-}
-.bt__fields {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-}
-.bt__fields label {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-    min-width: 0;
-}
-.bt__fields .is-wide { grid-column: 1 / -1; }
-.bt__fields label span {
-    color: var(--text-less-prominent, #6b7388);
-    font-size: 11px;
-}
-.bt__fields input, .bt__fields select {
-    width: 100%;
-    height: 40px;
-    min-height: 40px;
-    padding: 0 10px;
-    border: 1px solid var(--border-normal, #d6d9e0);
-    border-radius: 6px;
-    background: var(--general-section-1, #f4f6fa);
-    color: inherit;
-    font-size: 14px;
-}
-.bt__message {
-    min-height: 36px;
-    margin: 10px 0 6px;
-    padding: 8px 10px;
-    border-radius: 6px;
-    background: var(--general-section-2, rgba(120,130,160,.14));
-    font-size: 12px;
-    overflow-wrap: anywhere;
-}
-.bt__message.is-error { color: #e5384f; }
-.bt__message.is-win { color: #1fb5a5; }
-.bt__message.is-loss { color: #e5384f; }
-.bt__actions {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-    margin-top: 10px;
-}
-.bt__actions button {
-    display: grid;
-    gap: 2px;
-    min-width: 0;
-    padding: 10px;
-    border: 0;
-    border-radius: 8px;
-    color: #fff;
-    background: linear-gradient(90deg, #0f9d8a, #1fb5a5);
-    cursor: pointer;
-    text-align: left;
-    font-family: inherit;
-}
-.bt__actions button.is-b { background: linear-gradient(90deg, #e5384f, #f0583a); }
-.bt__actions button:disabled { cursor: not-allowed; opacity: .45; }
-.bt__actions b { font-size: 15px; }
-.bt__actions span { font-size: 11px; }
-.bt__actions em { font-style: normal; font-weight: 700; }
-@media (max-width: 480px) {
-    .bulk-trader { padding: 12px; }
-    .bt__rings { gap: 16px 0; }
+    margin: 0 auto;
+    overflow-y: auto;
+    padding: 1.2rem;
+    color: var(--text-general, #1d2330);
+    --bt-line: var(--general-section-1, #d6d9e0);
+    --bt-card: var(--general-main-1, #fff);
+    --bt-field: var(--general-main-2, var(--general-main-1, #fff));
+    --bt-teal: #1fb5a5;
+    --bt-red: #e5384f;
+
+    .bt__grid {
+        display: grid;
+        gap: 1.2rem;
+        align-items: start;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 32rem), 1fr));
+    }
+
+    .bt__card {
+        min-width: 0;
+        padding: 1.2rem;
+        border: 1px solid var(--bt-line);
+        border-radius: 8px;
+        background: var(--bt-card);
+
+        h3 {
+            margin: 0 0 1rem;
+            font-size: 1.6rem;
+
+            small {
+                font-size: 1.1rem;
+                font-weight: 400;
+                opacity: 0.7;
+            }
+        }
+    }
+
+    select,
+    input {
+        width: 100%;
+        height: 4rem;
+        padding: 0 1rem;
+        font-size: 1.4rem;
+        color: var(--text-general, #1d2330);
+        border: 1px solid var(--bt-line);
+        border-radius: 6px;
+        background: var(--bt-field);
+    }
+
+    label span {
+        display: block;
+        margin-bottom: 0.4rem;
+        font-size: 1.1rem;
+        opacity: 0.75;
+    }
+
+    /* ----- Market + real price (teal, last digit red) ----- */
+    .bt__market {
+        position: relative;
+        margin-bottom: 1.2rem;
+    }
+
+    .bt__market-button {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        width: 100%;
+        padding: 0.8rem 1.2rem;
+        color: inherit;
+        text-align: start;
+        border: 1px solid var(--bt-line);
+        border-radius: 8px;
+        background: var(--bt-field);
+        cursor: pointer;
+    }
+
+    .bt__market-icon {
+        position: relative;
+        display: grid;
+        flex: none;
+        place-items: center;
+
+        i {
+            position: absolute;
+            bottom: -0.3rem;
+            font-size: 0.8rem;
+            font-style: normal;
+            font-weight: 700;
+            color: var(--bt-teal);
+        }
+    }
+
+    .bt__market-name {
+        min-width: 0;
+        font-size: 1.5rem;
+        overflow-wrap: anywhere;
+    }
+
+    // Price sits on the right, where Manual Digit Trader shows its chart.
+    .bt__quote {
+        margin-inline-start: auto;
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: var(--bt-teal);
+
+        em {
+            font-style: normal;
+            color: var(--bt-red);
+        }
+    }
+
+    .bt__chevron {
+        width: 2rem;
+        height: 2rem;
+        flex: none;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        transition: transform 0.2s ease;
+
+        &.is-open {
+            transform: rotate(180deg);
+        }
+    }
+
+    .bt__menu {
+        position: absolute;
+        inset-inline: 0;
+        top: calc(100% + 0.4rem);
+        z-index: 20;
+        max-height: 32rem;
+        overflow-y: auto;
+        border: 1px solid var(--bt-line);
+        border-radius: 8px;
+        background: var(--bt-card);
+        box-shadow: 0 6px 20px rgba(10, 20, 50, 0.3);
+    }
+
+    .bt__menu-item {
+        display: block;
+        width: 100%;
+        padding: 1rem 1.4rem;
+        font-size: 1.4rem;
+        color: inherit;
+        text-align: start;
+        border: 0;
+        border-bottom: 1px solid var(--bt-line);
+        background: none;
+        cursor: pointer;
+
+        &.is-active {
+            font-weight: 700;
+            color: var(--bt-teal);
+        }
+    }
+
+    /* ----- Digit circles + bars ----- */
+    .bt__head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.8rem;
+        margin-bottom: 1rem;
+
+        h3 {
+            margin: 0;
+        }
+    }
+
+    .bt__ticks {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+
+        span {
+            margin: 0;
+            font-size: 1rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+        }
+
+        select {
+            width: auto;
+            height: 3rem;
+            padding: 0 0.8rem;
+            font-weight: 700;
+        }
+    }
+
+    .bt__rings {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        justify-items: center;
+        gap: 1.6rem 0;
+        padding-bottom: 1.6rem;
+    }
+
+    .bt__ring {
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: 4.6rem;
+        height: 4.6rem;
+        border: 1px solid var(--bt-line);
+        border-radius: 50%;
+        background: var(--bt-card);
+        box-shadow: 0 1px 4px rgba(20, 30, 60, 0.25);
+
+        svg {
+            position: absolute;
+            inset: -1px;
+            width: calc(100% + 2px);
+            height: calc(100% + 2px);
+            transform: rotate(-90deg);
+
+            circle {
+                fill: none;
+                stroke-width: 3;
+                stroke-linecap: round;
+
+                &.is-most {
+                    stroke: var(--bt-teal);
+                }
+
+                &.is-least {
+                    stroke: var(--bt-red);
+                }
+            }
+        }
+
+        span {
+            position: relative;
+            display: grid;
+            justify-items: center;
+            margin: 0;
+            font-size: 1.5rem;
+            font-weight: 700;
+            line-height: 1.05;
+            opacity: 1;
+
+            i {
+                font-size: 0.9rem;
+                font-style: normal;
+                font-weight: 600;
+                opacity: 0.65;
+            }
+        }
+
+        &.is-current {
+            color: #fff;
+            border-color: var(--bt-teal);
+            background: #1e2347;
+            box-shadow: 0 0 0 3px rgba(31, 181, 165, 0.35);
+
+            span i {
+                color: #cfd5ee;
+                opacity: 1;
+            }
+
+            // Red arrow under the current digit, pointing up at the circle.
+            &::after {
+                content: '';
+                position: absolute;
+                bottom: -0.8rem;
+                border: 0.5rem solid transparent;
+                border-bottom-color: var(--bt-red);
+            }
+        }
+    }
+
+    /* ----- Settings ----- */
+    .bt__fields {
+        display: grid;
+        gap: 1rem;
+        grid-template-columns: 1fr 1fr;
+
+        .is-wide {
+            grid-column: 1 / -1;
+        }
+    }
+
+    .bt__summary {
+        margin: 1rem 0 0.6rem;
+        font-size: 1.3rem;
+    }
+
+    .bt__message {
+        min-height: 3.6rem;
+        padding: 0.8rem 1rem;
+        font-size: 1.2rem;
+        border-radius: 6px;
+        background: rgba(120, 130, 160, 0.14);
+        overflow-wrap: anywhere;
+
+        &.is-error {
+            color: var(--bt-red);
+            background: rgba(229, 56, 79, 0.14);
+        }
+    }
+
+    .bt__actions {
+        display: grid;
+        gap: 1rem;
+        grid-template-columns: 1fr 1fr;
+        margin-top: 1rem;
+
+        button {
+            display: grid;
+            gap: 0.2rem;
+            padding: 1rem;
+            color: #fff;
+            text-align: start;
+            border: 0;
+            border-radius: 8px;
+            cursor: pointer;
+
+            b {
+                font-size: 1.5rem;
+            }
+
+            span {
+                font-size: 1.1rem;
+            }
+
+            em {
+                font-style: normal;
+                font-weight: 700;
+            }
+
+            &.is-a {
+                background: linear-gradient(90deg, #0f9d8a, #1fb5a5);
+            }
+
+            &.is-b {
+                background: linear-gradient(90deg, var(--bt-red), #f0583a);
+            }
+
+            &:disabled {
+                cursor: not-allowed;
+                opacity: 0.45;
+            }
+        }
+    }
+
+    .bt__launch {
+        width: 100%;
+        margin-top: 1rem;
+        padding: 1rem;
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: #fff;
+        border: 0;
+        border-radius: 8px;
+        background: linear-gradient(90deg, #0a1f5c, #1f4fd8);
+        cursor: pointer;
+
+        &:disabled {
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+    }
 }

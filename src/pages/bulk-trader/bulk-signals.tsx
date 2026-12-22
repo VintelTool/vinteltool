@@ -1,28 +1,28 @@
 // @ts-nocheck — vendored bot code with known upstream type gaps; see AGENTS.md
 import React from 'react';
 import clsx from 'clsx';
-import { observer } from 'mobx-react-lite';
-import { botName, buildBotXml, DEFAULT_SETTINGS } from '@/components/ai-scanner/scanner-core';
-import { DBOT_TABS } from '@/constants/bot-contents';
 import { api_base } from '@/external/bot-skeleton';
 import { CONNECTION_STATUS } from '@/external/bot-skeleton/services/api/observables/connection-status-stream';
 import { useApiBase } from '@/hooks/useApiBase';
-import { useStore } from '@/hooks/useStore';
 import { localize } from '@deriv-com/translations';
 import { getDigit, MARKETS } from '../manual-digit-trader/manual-digit-trader-data';
 import './bulk-signals.scss';
 
-const SCAN_TICKS = 100;
+// Same depth as the digit circles: every market is scored on its last 1000 ticks.
+const SCAN_TICKS = 1000;
 const MAX_SIGNALS = 5;
-// Every signal is measured over the last 10, 15, 20 and 30 ticks; the last 20 count double.
+// A signal is measured over the last 10, 15, 20 and 30 ticks; the last 20 count double.
 const WINDOWS = [10, 15, 20, 30];
 const WEIGHTS = [1, 1, 2, 1];
+// A signal only shows when its combined score is at least this many standard deviations above chance
+// AND every one of the four windows is above chance (the windows must agree).
+const MIN_SCORE = 1.5;
 
-// Even/Odd, Over 1-5, Under 8-4 and Rise/Fall.
-const DIGIT_CANDIDATES = [
+// Even, Odd, Over 1-4, Under 5-8.
+const CANDIDATES = [
     { family: 'evenodd', label: 'Even', side: 'a', theory: 0.5, type: 'DIGITEVEN', wins: d => d % 2 === 0 },
     { family: 'evenodd', label: 'Odd', side: 'b', theory: 0.5, type: 'DIGITODD', wins: d => d % 2 === 1 },
-    ...[1, 2, 3, 4, 5].map(n => ({
+    ...[1, 2, 3, 4].map(n => ({
         barrier: n,
         family: `over${n}`,
         label: `Over ${n}`,
@@ -31,7 +31,7 @@ const DIGIT_CANDIDATES = [
         type: 'DIGITOVER',
         wins: d => d > n,
     })),
-    ...[8, 7, 6, 5, 4].map(n => ({
+    ...[5, 6, 7, 8].map(n => ({
         barrier: n,
         family: `under${n}`,
         label: `Under ${n}`,
@@ -41,46 +41,49 @@ const DIGIT_CANDIDATES = [
         wins: d => d < n,
     })),
 ];
-const RISE_FALL = [
-    { family: 'risefall', label: 'Rise', side: 'a', theory: 0.5, type: 'DIGITEVEN' }, // type is swapped to CALL when loading
-    { family: 'risefall', label: 'Fall', side: 'b', theory: 0.5, type: 'DIGITODD' }, // type is swapped to PUT when loading
-];
 
 // How many standard deviations the observed share is above what pure chance would give.
 const zScore = (observed, expected, n) => (observed - expected) / Math.sqrt((expected * (1 - expected)) / n);
 const weighted = (values, weights) => values.reduce((t, v, i) => t + v * weights[i], 0) / weights.reduce((a, b) => a + b, 0);
 
-// Best candidate for one market, from the last 10, 15, 20 and 30 ticks.
-const bestForMarket = ({ digits, prices }) => {
-    if (digits.length < Math.max(...WINDOWS) || prices.length < Math.max(...WINDOWS) + 1) return null;
-    const results = [];
+// Score of one candidate at the end of `prefix` (prefix sums of its win flags), or null if not enough ticks.
+const scoreAt = (prefix, end, theory) => {
+    if (end < Math.max(...WINDOWS)) return null;
+    const rates = WINDOWS.map(w => (prefix[end] - prefix[end - w]) / w);
+    const score = weighted(rates.map((rate, i) => zScore(rate, theory, WINDOWS[i])), WEIGHTS);
+    const aligned = rates.every(rate => rate > theory);
+    return { aligned, rates, score };
+};
 
-    DIGIT_CANDIDATES.forEach(candidate => {
-        const rates = WINDOWS.map(w => digits.slice(-w).filter(candidate.wins).length / w);
-        const score = weighted(rates.map((rate, i) => zScore(rate, candidate.theory, WINDOWS[i])), WEIGHTS);
-        results.push({ candidate, rates, score });
-    });
-
-    const rise_rates = WINDOWS.map(w => {
-        const recent = prices.slice(-(w + 1));
-        let rise = 0;
-        let fall = 0;
-        for (let i = 1; i < recent.length; i += 1) {
-            if (recent[i] > recent[i - 1]) rise += 1;
-            else if (recent[i] < recent[i - 1]) fall += 1;
+// How often this same rule would have won the NEXT tick in this market's last 1000 ticks.
+const backtest = (prefix, n, theory) => {
+    let fired = 0;
+    let won = 0;
+    for (let end = Math.max(...WINDOWS); end < n; end += 1) {
+        const s = scoreAt(prefix, end, theory);
+        if (s && s.aligned && s.score >= MIN_SCORE) {
+            fired += 1;
+            won += prefix[end + 1] - prefix[end];
         }
-        return { fall, moves: rise + fall, rise };
-    });
-    if (rise_rates.every(r => r.moves > 0)) {
-        RISE_FALL.forEach(candidate => {
-            const key = candidate.label === 'Rise' ? 'rise' : 'fall';
-            const rates = rise_rates.map(r => r[key] / r.moves);
-            const score = weighted(rates.map((rate, i) => zScore(rate, 0.5, rise_rates[i].moves)), WEIGHTS);
-            results.push({ candidate, rates, score });
-        });
     }
+    return { fired, rate: fired ? won / fired : 0 };
+};
 
-    return results.sort((a, b) => b.score - a.score)[0];
+// Best live candidate for one market (must be aligned and above MIN_SCORE), with its past accuracy.
+const bestForMarket = ({ digits }) => {
+    const n = digits.length;
+    if (n < 100) return null;
+    let best = null;
+    CANDIDATES.forEach(candidate => {
+        const prefix = [0];
+        digits.forEach(d => prefix.push(prefix[prefix.length - 1] + (candidate.wins(d) ? 1 : 0)));
+        const live = scoreAt(prefix, n, candidate.theory);
+        if (!live || !live.aligned || live.score < MIN_SCORE) return;
+        if (!best || live.score > best.score) best = { candidate, prefix, ...live };
+    });
+    if (!best) return null;
+    const past = backtest(best.prefix, n, best.candidate.theory);
+    return { accuracy: past.rate, candidate: best.candidate, fired: past.fired, rates: best.rates, score: best.score };
 };
 
 // Every market competes with its best candidate; the strongest ones are ranked, live.
@@ -88,7 +91,7 @@ const buildSignals = store =>
     MARKETS.map(market => {
         const entry = store[market.symbol];
         const best = entry ? bestForMarket(entry) : null;
-        if (!best || best.score <= 0) return null;
+        if (!best) return null;
         return {
             ...best,
             id: `${market.symbol}-${best.candidate.label}`,
@@ -108,16 +111,16 @@ const request = async payload => {
     return response;
 };
 
-type TProps = { duration: number; stake: number };
+type TProps = { onLoad: (signal: any) => void };
 
-const BulkSignals = observer(({ duration, stake }: TProps) => {
-    const { dashboard, load_modal, blockly_store } = useStore();
+const BulkSignals = ({ onLoad }: TProps) => {
     const { connectionStatus } = useApiBase();
     const [signals, setSignals] = React.useState([]);
     const [scanned, setScanned] = React.useState(0);
+    const [loading, setLoading] = React.useState('');
     const store = React.useRef({}).current; // symbol -> { digits, prices, decimals, last_epoch }
 
-    // Scan all markets at once: history first, then every new tick.
+    // Scan all markets at once: 1000 ticks of history, then every new tick.
     React.useEffect(() => {
         const api = api_base.api;
         if (!api || connectionStatus !== CONNECTION_STATUS.OPENED) return undefined;
@@ -168,39 +171,20 @@ const BulkSignals = observer(({ duration, stake }: TProps) => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [connectionStatus]);
 
-    // The ranking is recalculated every second, so the strongest signal is always on top.
+    // The ranking is recalculated twice a second, so the strongest signal is always on top.
     React.useEffect(() => {
         const step = () => setSignals(buildSignals(store));
         step();
-        const timer = setInterval(step, 1000);
+        const timer = setInterval(step, 500);
         return () => clearInterval(timer);
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
-    // Load: build the bot for this signal (market, trade type, prediction, stake, duration) and open it in Bot Builder.
+    // Load: send the signal to the bot settings above (the page scrolls there).
     const load = signal => {
-        const is_rise_fall = signal.candidate.family === 'risefall';
-        const result = {
-            candidate: signal.candidate,
-            family: signal.candidate.family,
-            name: signal.market.name,
-            rate: signal.rates[3],
-            recent_rate: signal.rates[2],
-            score: signal.score,
-            symbol: signal.market.symbol,
-        };
-        let xml = buildBotXml(result, { ...DEFAULT_SETTINGS, stake: stake >= 0.35 ? stake : DEFAULT_SETTINGS.stake });
-        xml = xml.replace(/(<value name="DURATION"><shadow[^>]*><field name="NUM">)\d+/, `$1${duration || 1}`);
-        if (is_rise_fall) {
-            const purchase = signal.candidate.label === 'Rise' ? 'CALL' : 'PUT';
-            xml = xml
-                .replace('<field name="TRADETYPECAT_LIST">digits</field>', '<field name="TRADETYPECAT_LIST">callput</field>')
-                .replace('<field name="TRADETYPE_LIST">evenodd</field>', '<field name="TRADETYPE_LIST">risefall</field>')
-                .replace(/(<field name="PURCHASE_LIST">)DIGIT(?:EVEN|ODD)(<\/field>)/, `$1${purchase}$2`);
-        }
-        load_modal.setPendingFreeBot({ name: botName(result), xml });
-        dashboard.setActiveTab(DBOT_TABS.BOT_BUILDER);
-        if (!blockly_store.is_loading) void load_modal.loadPendingFreeBot();
+        setLoading(signal.id);
+        onLoad(signal);
+        setTimeout(() => setLoading(''), 800);
     };
 
     return (
@@ -210,7 +194,9 @@ const BulkSignals = observer(({ duration, stake }: TProps) => {
             </div>
             {signals.length === 0 ? (
                 <div className='bs__empty'>
-                    {localize('Scanning markets...')} {scanned}/{MARKETS.length}
+                    {scanned < MARKETS.length
+                        ? `${localize('Scanning markets...')} ${scanned}/${MARKETS.length}`
+                        : localize('Waiting for a strong signal...')}
                 </div>
             ) : (
                 <ol className='bs__list'>
@@ -226,6 +212,15 @@ const BulkSignals = observer(({ duration, stake }: TProps) => {
                                         </span>
                                     ))}
                                 </span>
+                                <span className='bs__rates'>
+                                    <span>
+                                        {localize('Past accuracy')}:{' '}
+                                        {signal.fired ? `${(signal.accuracy * 100).toFixed(1)}% (${signal.fired})` : '—'}
+                                    </span>
+                                    <span>
+                                        {localize('Chance')}: {Math.round(signal.candidate.theory * 100)}%
+                                    </span>
+                                </span>
                                 <span className='bs__bar'>
                                     <span style={{ width: `${signal.strength}%` }} />
                                 </span>
@@ -234,8 +229,8 @@ const BulkSignals = observer(({ duration, stake }: TProps) => {
                                 {signal.candidate.label}
                                 <small>{signal.strength}%</small>
                             </span>
-                            <button onClick={() => load(signal)} type='button'>
-                                {localize('Load')}
+                            <button disabled={!!loading} onClick={() => load(signal)} type='button'>
+                                {loading === signal.id ? localize('Loading...') : localize('Load')}
                             </button>
                         </li>
                     ))}
@@ -243,6 +238,6 @@ const BulkSignals = observer(({ duration, stake }: TProps) => {
             )}
         </section>
     );
-});
+};
 
 export default BulkSignals;

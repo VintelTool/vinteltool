@@ -11,12 +11,14 @@ import { useStore } from '@/hooks/useStore';
 import { isDemoAccount } from '@/utils/account-helpers';
 import { localize } from '@deriv-com/translations';
 import { errorMessage, getDigit, MARKETS, MAX_DURATION, MIN_STAKE } from '../manual-digit-trader/manual-digit-trader-data';
+import { botSettings, launchBot, type TBotPlan } from './bulk-bot';
 import BulkSignals from './bulk-signals';
 import './bulk-trader.scss';
 
 // Hard cap so one tap can never open an unreasonable number of contracts.
 const MAX_TRADES = 10;
 const WINDOWS = [100, 500, 1000, 2000];
+const MAX_WINDOW = Math.max(...WINDOWS);
 const CIRCUMFERENCE = 2 * Math.PI * 21;
 
 // Each type has two opposite sides; `barrier` types take a last-digit prediction.
@@ -59,7 +61,7 @@ const request = async payload => {
 const pct = (n, total) => (total ? (n / total) * 100 : 0);
 
 const BulkTrader = observer(() => {
-    const { client, summary_card, transactions, run_panel } = useStore();
+    const { blockly_store, client, dashboard, load_modal, summary_card, transactions, run_panel } = useStore();
     const { activeLoginid, authData, connectionStatus, isAuthorized } = useApiBase();
 
     const [symbol, setSymbol] = React.useState(MARKETS[0].symbol);
@@ -73,6 +75,9 @@ const BulkTrader = observer(() => {
     const [busy, setBusy] = React.useState(false);
     const [message, setMessage] = React.useState({ kind: 'info', text: '' });
     const [quotes, setQuotes] = React.useState(null);
+    const [plan, setPlan] = React.useState<TBotPlan | null>(null);
+    const [launching, setLaunching] = React.useState(false);
+    const settings_ref = React.useRef<HTMLElement | null>(null);
     const [, render] = React.useReducer(n => n + 1, 0);
 
     const S = React.useRef({
@@ -166,15 +171,15 @@ const BulkTrader = observer(() => {
                 S.last_epoch = epoch;
                 if (typeof pip_size === 'number') S.decimals = pip_size;
                 const price = Number(quote);
-                S.prices = [...S.prices, price].slice(-window_size - 1);
-                S.digits = [...S.digits, getDigit(price, S.decimals)].slice(-window_size);
+                S.prices = [...S.prices, price].slice(-MAX_WINDOW - 1);
+                S.digits = [...S.digits, getDigit(price, S.decimals)].slice(-MAX_WINDOW);
                 render();
             } else if (data.msg_type === 'proposal_open_contract' && data.proposal_open_contract) {
                 onContract(data.proposal_open_contract);
             }
         });
 
-        request({ count: window_size, end: 'latest', style: 'ticks', subscribe: 1, ticks_history: symbol })
+        request({ count: MAX_WINDOW, end: 'latest', style: 'ticks', subscribe: 1, ticks_history: symbol })
             .then(res => {
                 if (!active) {
                     if (res.subscription?.id) request({ forget: res.subscription.id }).catch(() => {});
@@ -184,8 +189,8 @@ const BulkTrader = observer(() => {
                 S.decimals = typeof res.pip_size === 'number' ? res.pip_size : S.decimals;
                 const prices = (res.history?.prices ?? []).map(Number);
                 const times = res.history?.times ?? [];
-                S.prices = prices.slice(-window_size - 1);
-                S.digits = prices.map(p => getDigit(p, S.decimals)).slice(-window_size);
+                S.prices = prices.slice(-MAX_WINDOW - 1);
+                S.digits = prices.map(p => getDigit(p, S.decimals)).slice(-MAX_WINDOW);
                 S.last_epoch = Math.max(S.last_epoch, Number(times[times.length - 1]) || 0);
                 render();
             })
@@ -197,7 +202,7 @@ const BulkTrader = observer(() => {
             if (sub_id) request({ forget: sub_id }).catch(() => {});
         };
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [symbol, window_size, connectionStatus]);
+    }, [symbol, connectionStatus]);
 
     // Contracts still open when the tab is left keep updating the Transactions panel until they settle.
     React.useEffect(
@@ -323,8 +328,68 @@ const BulkTrader = observer(() => {
         setBusy(false);
     };
 
+    // A signal loaded from AI Signals: fills the settings and remembers which side the bot should trade.
+    const loadSignal = signal => {
+        const { candidate } = signal;
+        const key = candidate.family === 'evenodd' ? 'even_odd' : 'over_under';
+        setSymbol(signal.market.symbol);
+        setTypeKey(key);
+        if (candidate.barrier !== undefined) setPrediction(String(candidate.barrier));
+        setPlan({ prediction: candidate.barrier, side: candidate.side, symbol: signal.market.symbol, type_key: key });
+        setTimeout(() => settings_ref.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+    };
+
+    // Launch Bot only shows while the settings still match the loaded signal.
+    const plan_valid =
+        !!plan &&
+        plan.symbol === symbol &&
+        plan.type_key === type_key &&
+        (plan.prediction === undefined || plan.prediction === prediction_n);
+
+    // Launch Bot: open the bot in Bot Builder and press the normal Run button.
+    const launchPlanBot = async () => {
+        if (!plan_valid || launching) return;
+        if (!isAuthorized || !account_id) {
+            setMessage({ kind: 'error', text: localize('Log in to your Deriv account to place trades.') });
+            return;
+        }
+        if (!stake_valid || !duration_valid) {
+            setMessage({ kind: 'error', text: localize('Enter a valid stake and a duration of 1 to 10 ticks.') });
+            return;
+        }
+        const settings = botSettings(stake_n);
+        if (
+            !is_demo &&
+            !window.confirm(
+                `Launch Bot will start a bot on your REAL Deriv account: ${market.name}, stake ${settings.stake}, martingale x${settings.martingale}, stop loss ${settings.stop_loss}. You can lose money. Continue?`
+            )
+        ) {
+            return;
+        }
+        setMessage({ kind: 'info', text: '' });
+        setLaunching(true);
+        try {
+            await launchBot({
+                duration: duration_n,
+                market,
+                plan,
+                stake: stake_n,
+                stores: { blockly_store, dashboard, load_modal, run_panel },
+            });
+        } catch (error) {
+            setMessage({
+                kind: 'error',
+                text: `${localize('Could not launch')}: ${error?.message ?? ''} ${localize('Open Bot Builder and press Run.')}`,
+            });
+        } finally {
+            setLaunching(false);
+        }
+    };
+
     // ----- View data -----
-    const { digits, prices } = S;
+    // The circles use the last `window_size` ticks of the buffer, so changing it recalculates at once.
+    const digits = S.digits.slice(-window_size);
+    const prices = S.prices.slice(-window_size - 1);
     const total = digits.length;
     const counts = Array.from({ length: 10 }, () => 0);
     digits.forEach(d => (counts[d] += 1));
@@ -447,7 +512,7 @@ const BulkTrader = observer(() => {
                     </div>
                 </section>
 
-                <section className='bt__card'>
+                <section className='bt__card' ref={settings_ref}>
                     <div className='bt__fields'>
                         <label className='is-wide'>
                             <span>{localize('Trade Type')}</span>
@@ -534,9 +599,19 @@ const BulkTrader = observer(() => {
                             </button>
                         ))}
                     </div>
+                    {plan_valid && (
+                        <button
+                            className='bt__launch'
+                            disabled={launching || busy || !stake_valid || !duration_valid}
+                            onClick={launchPlanBot}
+                            type='button'
+                        >
+                            {launching ? localize('Launching...') : localize('Launch Bot')}
+                        </button>
+                    )}
                 </section>
 
-                <BulkSignals duration={duration_n} stake={stake_n} />
+                <BulkSignals onLoad={loadSignal} />
             </div>
         </div>
     );
