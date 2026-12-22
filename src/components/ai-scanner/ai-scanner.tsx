@@ -93,6 +93,71 @@ const AiScanner = observer(() => {
         use_martingale: true,
     });
     const scan_id = useRef(0);
+    const orb_drag = useRef<{
+        pointer_id: number;
+        start_x: number;
+        start_y: number;
+        left: number;
+        top: number;
+        moved: boolean;
+    } | null>(null);
+    const suppress_orb_click = useRef(false);
+    const [orb_position, setOrbPosition] = useState<{ left: number; top: number } | null>(null);
+
+    // Pointer events support mouse, pen and touch. A tap still opens the scanner;
+    // moving the orb past the drag threshold repositions it instead.
+    const onOrbPointerDown = (event: React.PointerEvent<HTMLButtonElement>) => {
+        if (event.pointerType === 'mouse' && event.button !== 0) return;
+        const rect = event.currentTarget.getBoundingClientRect();
+        orb_drag.current = {
+            pointer_id: event.pointerId,
+            start_x: event.clientX,
+            start_y: event.clientY,
+            left: rect.left,
+            top: rect.top,
+            moved: false,
+        };
+        suppress_orb_click.current = false;
+        event.currentTarget.setPointerCapture(event.pointerId);
+    };
+
+    const onOrbPointerMove = (event: React.PointerEvent<HTMLButtonElement>) => {
+        const drag = orb_drag.current;
+        if (!drag || drag.pointer_id !== event.pointerId) return;
+        const dx = event.clientX - drag.start_x;
+        const dy = event.clientY - drag.start_y;
+        if (!drag.moved && Math.hypot(dx, dy) < 5) return;
+        drag.moved = true;
+        suppress_orb_click.current = true;
+        const rect = event.currentTarget.getBoundingClientRect();
+        const max_left = Math.max(0, window.innerWidth - rect.width);
+        const max_top = Math.max(0, window.innerHeight - rect.height);
+        setOrbPosition({
+            left: Math.min(max_left, Math.max(0, drag.left + dx)),
+            top: Math.min(max_top, Math.max(0, drag.top + dy)),
+        });
+        event.preventDefault();
+    };
+
+    const onOrbPointerUp = (event: React.PointerEvent<HTMLButtonElement>) => {
+        if (orb_drag.current?.pointer_id !== event.pointerId) return;
+        const moved = orb_drag.current.moved;
+        orb_drag.current = null;
+        if (moved) {
+            suppress_orb_click.current = true;
+            window.setTimeout(() => {
+                suppress_orb_click.current = false;
+            }, 0);
+        }
+    };
+
+    const onOrbClick = () => {
+        if (suppress_orb_click.current) {
+            suppress_orb_click.current = false;
+            return;
+        }
+        open();
+    };
 
     // Automatic tooltip: once per browser session, a moment after the page loads.
     useEffect(() => {
@@ -228,7 +293,17 @@ const AiScanner = observer(() => {
                 </button>
             )}
 
-            <button type='button' className='ai-scanner__orb' onClick={open} aria-label={localize('AI Market Scanner')}>
+            <button
+                type='button'
+                className='ai-scanner__orb'
+                onClick={onOrbClick}
+                onPointerDown={onOrbPointerDown}
+                onPointerMove={onOrbPointerMove}
+                onPointerUp={onOrbPointerUp}
+                onPointerCancel={onOrbPointerUp}
+                style={orb_position ? { left: `${orb_position.left}px`, top: `${orb_position.top}px`, right: 'auto', bottom: 'auto' } : undefined}
+                aria-label={localize('AI Market Scanner')}
+            >
                 AI
                 <i aria-hidden='true' />
             </button>
