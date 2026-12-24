@@ -107,7 +107,7 @@ const Cards = observer(({ is_mobile }: TCardProps) => {
         {
             id: 'quick-strategy',
             icon: <LucideIcon name='sparkles' height='22px' width='22px' />,
-            content: <Localize i18n_default_text='Quick strategy' />,
+            content: <Localize i18n_default_text='Quick Bot Builder' />,
             description: localize('Start from a ready setup'),
             callback: () => {
                 setActiveTab(DBOT_TABS.BOT_BUILDER);

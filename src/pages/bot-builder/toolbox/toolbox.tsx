@@ -57,7 +57,7 @@ const Toolbox = observer(() => {
                     button_id='db-toolbar__get-started-button'
                     button_classname='toolbar__btn toolbar__btn--icon toolbar__btn--start'
                     buttonOnClick={handleQuickStrategyOpen}
-                    button_text={localize('Quick strategy')}
+                    button_text={localize('Quick Bot Builder')}
                 />
                 <div id='gtm-toolbox' className='db-toolbox__content'>
                     <div className='db-toolbox__header'>
